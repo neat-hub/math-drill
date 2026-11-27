@@ -1,825 +1,10 @@
 <!DOCTYPE html>
-<html lang="ja"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
-        window.__firebase_config = firebaseConfig;
-        window.__initial_auth_token = initialAuthToken;
-        window.__app_id = appId;
-            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNDY2NzkxOTM0OTkzMTA1OTk0OSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzZmMjE4MDUzYWYxMzMxYjFfc2Fuc3VfZHJpbGwuaHRtbC04ODgifSwiZXhwIjoxNzk1MDc2NTA4LCJpYXQiOjE3OTUwNzI5MDgsImFsZyI6IlJTMjU2In0.VQasCcjwEFsXsSl0R9Hh0wU879Qbo9FdqOKoucVmNRv32-zFC0akCwWBN5jTnYmEki8qxvAWxKkVQDblIP389qGTAmGuFVcU5bK0mO4lSA0k5t1b9XunS-nwyalGu3xqe6nbgUvhbfK0l8p4uRiDpS7qMWzFv_yWaFJBdtqVL9Ohef_C1W0qVMJC5MlQOkGdnj82ESJn45LcyCSXN2rxjqCSd8AiNzifkhiu57hKYSQ0NUNPot8q7hBskixW45qXJR_2azhszGC-HtHnpvOXC3dVyJqGpBe7h8YI7Udo0ChMRC0BlVexkl9BlDV1i2fsI2v3xc_16UsILv7YrYGNHA","c_6f218053af1331b1_sansu_drill.html-888")</script><script data-bard-client-injected="true">
-  document.addEventListener('input', (event) => {
-    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
-      const clonedDoc = document.cloneNode(true);
-      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      injectedScripts.forEach(el => el.remove());
-      window.parent.postMessage({
-        type: 'inlineEdit',
-        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-      }, '*');
-    }
-  });
-</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const SCROLL_KEYS = new Set([
-    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
-  ]);
-  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
-
-  function isTextEntryTarget(target) {
-    if (!target) return false;
-    const tagName = target.tagName;
-    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
-        tagName === 'SELECT' || target.isContentEditable === true;
-  }
-
-  // An element absorbs the key only if it both overflows on the axis being
-  // scrolled and is configured to scroll on that axis. The cheap dimension
-  // test runs first because getComputedStyle forces a style recalc, and this
-  // runs on every keypress. Each axis is read from its own longhand: the
-  // 'overflow' shorthand serializes as two values when the axes differ, which
-  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
-  function canScroll(node, horizontal) {
-    const overflows = horizontal ? node.scrollWidth > node.clientWidth
-                                 : node.scrollHeight > node.clientHeight;
-    if (!overflows) return false;
-    const style = window.getComputedStyle(node);
-    const overflow = horizontal ? style.overflowX : style.overflowY;
-    return overflow === 'auto' || overflow === 'scroll';
-  }
-
-  // Walks up from the event target so nested scrollers keep their behavior.
-  // <body> is included because pages that pin the root height make it the
-  // scroll container.
-  function hasScrollableAncestor(target, horizontal) {
-    let node = target;
-    while (node && node !== document.documentElement) {
-      if (canScroll(node, horizontal)) return true;
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  function rootCanScroll(horizontal) {
-    const scroller = document.scrollingElement || document.documentElement;
-    if (!scroller) return false;
-    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
-    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
-                      : scroller.scrollHeight > window.innerHeight + 1;
-  }
-
-  window.addEventListener('keydown', function(event) {
-    if (!SCROLL_KEYS.has(event.key)) return;
-    if (event.defaultPrevented) return;
-    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
-    // reserved for shortcuts, so none of them are scroll intent.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-
-    const target = event.target;
-    if (isTextEntryTarget(target)) return;
-
-    // Anything that can still absorb the scroll gets to keep it.
-    const horizontal = HORIZONTAL_KEYS.has(event.key);
-    if (rootCanScroll(horizontal)) return;
-    if (hasScrollableAncestor(target, horizontal)) return;
-
-    event.preventDefault();
-  }, {capture: true, passive: false});
-})();</script><script data-bard-client-injected="true">(function() {
-  // Ensure this script is executed only once
-  if (window.firebaseAuthBridgeScriptLoaded) {
-    return;
-  }
-  window.firebaseAuthBridgeScriptLoaded = true;
-
-  let nextTokenPromiseId = 0;
-
-  // Stores { resolve, reject } for ongoing token requests
-  const pendingTokenPromises = {};
-
-  // Listen for messages from the Host Application
-  window.addEventListener('message', function(event) {
-
-    const messageData = event.data;
-
-  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
-      const { success, token, error, promiseId } = messageData ?? {};
-      if (pendingTokenPromises[promiseId]) {
-        if (success) {
-          pendingTokenPromises[promiseId].resolve(token);
-        } else {
-          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
-        }
-        delete pendingTokenPromises[promiseId];
-      }
-    }
-  });
-
-  // Expose a function for the Generated App to request a new Firebase token
-  window.requestNewFirebaseToken = function() {
-    const currentPromiseId = nextTokenPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingTokenPromises[currentPromiseId] = { resolve, reject };
-    });
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({
-        type: 'REQUEST_NEW_FIREBASE_TOKEN',
-        promiseId: currentPromiseId
-      }, '*');
-    } else {
-      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
-      delete pendingTokenPromises[currentPromiseId];
-    }
-    return promise;
-  };
-})();</script><script data-bard-client-injected="true">
-let realOriginalGetUserMedia = null;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-}
-
-(function() {
-  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
-    try {
-      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
-        get: function() {
-          return undefined; // Or throw an error
-        },
-        configurable: false
-      });
-    } catch (error) {
-      console.error("Error defining prototype getter:", error);
-    }
-  }
-})();
-
-(function() {
-  const pendingMediaResolvers = {};
-  let nextMediaPromiseId = 0;
-
-  function requestMediaPermissions(constraints) {
-    const mediaPromiseId = nextMediaPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingMediaResolvers[mediaPromiseId] = (granted) => {
-        delete pendingMediaResolvers[mediaPromiseId];
-        resolve(granted);
-      };
-    });
-
-    window.parent.postMessage({
-      type: 'requestMediaPermission',
-      constraints: constraints,
-      promiseId: mediaPromiseId,
-    }, '*');
-
-    return promise;
-  }
-
-  let originalGetUserMedia = realOriginalGetUserMedia;
-
-  function interceptGetUserMedia() {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        value: function(constraints) {
-          return requestMediaPermissions(constraints).then((granted) => {
-            if (granted) {
-              if (originalGetUserMedia) {
-                return originalGetUserMedia(constraints);
-              } else {
-                throw new Error("Original getUserMedia not available.");
-              }
-            } else {
-              throw new DOMException('Permission denied', 'NotAllowedError');
-            }
-          });
-        },
-        writable: false,
-        configurable: false
-      });
-    }
-  }
-
-  interceptGetUserMedia();
-
-  const observer = new MutationObserver(function(mutationsList, observer) {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'childList' && mutation.addedNodes) {
-        mutation.addedNodes.forEach(node => {
-          if (node === navigator.mediaDevices) {
-            interceptGetUserMedia();
-          }
-        });
-      }
-    }
-  });
-
-  function interceptSpeechRecognition() {
-    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-      return;
-    }
-
-    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const SpeechRecognitionWrapper = function(...args) {
-      const recognizer = new OriginalSpeechRecognition(...args);
-      const originalStart = recognizer.start.bind(recognizer);
-
-      recognizer.start = function() {
-        requestMediaPermissions({ audio: true }).then(granted => {
-          if (granted) {
-            originalStart();
-          } else {
-            const errorEvent = new SpeechRecognitionErrorEvent('error');
-            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
-            recognizer.dispatchEvent(errorEvent);
-          }
-        });
-      };
-
-      return recognizer;
-    };
-
-    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
-    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
-
-    if (window.SpeechRecognition) {
-      window.SpeechRecognition = SpeechRecognitionWrapper;
-    }
-    if (window.webkitSpeechRecognition) {
-      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
-    }
-  }
-
-  interceptSpeechRecognition();
-
-  window.addEventListener('message', function(event) {
-    if (event.data) {
-      if (event.data.type === 'resolveMediaPermission') {
-        const { promiseId, granted } = event.data;
-        if (pendingMediaResolvers[promiseId]) {
-          pendingMediaResolvers[promiseId](granted);
-        }
-      }
-    }
-  });
-
-})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
-function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
-
- Copyright The Closure Library Authors.
- SPDX-License-Identifier: Apache-2.0
-*/
-function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
-let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
-null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
-G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
-16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
-(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
-(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
-url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
-</script><script data-bard-client-injected="true">((function(modelInformation) {
-  const originalFetch = window.fetch;
-  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
-  let googleLlmBaseApiUrls = [
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
-  ];
-  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-    );
-  });
-  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-
-  const pendingFetchResolvers = {};
-  let nextPromiseId = 0;
-
-  function handleStringInput(input, optionsArgument) {
-    const actualUrl = input;
-    const fetchCallArgs = [actualUrl, optionsArgument];
-    const effectiveOptions = optionsArgument || {};
-    const bodyForApiKeyCheck = effectiveOptions.body;
-    const bodyForPostMessage = effectiveOptions.body;
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  function handleRequestInput(input, optionsArgument) {
-    const actualUrl = input.url;
-    const fetchCallArgs = [input, optionsArgument];
-    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (optionsArgument) {
-      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
-      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
-      if ('body' in optionsArgument) {
-        bodyForApiKeyCheck = optionsArgument.body;
-        bodyForPostMessage = optionsArgument.body;
-      } else {
-        bodyForApiKeyCheck = undefined;
-        bodyForPostMessage = input.body;
-      }
-    } else {
-      bodyForApiKeyCheck = undefined;
-      bodyForPostMessage = input.body;
-    }
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  window.fetch = function(input, optionsArgument) {
-    let actualUrl;
-    let fetchCallArgs;
-    let effectiveOptions = {};
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (typeof input === 'string') {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
-    } else if (input instanceof Request) {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
-    } else {
-      return originalFetch.apply(window, [input, optionsArgument]);
-    }
-
-    effectiveOptions.method = effectiveOptions.method || 'GET';
-    if (!effectiveOptions.headers) {
-      effectiveOptions.headers = new Headers();
-    }
-
-
-    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
-      let apiKeyIsNull = true;
-
-      const regex = new RegExp("models/([^:]+)");
-      const modelNameMatch = actualUrl.match(regex);
-      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
-
-
-      try {
-        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
-        const apiKeyParam = urlObject.searchParams.get('key');
-        if (apiKeyParam) {
-          apiKeyIsNull = false;
-        }
-      } catch (e) {
-        // Continue checks even if URL parsing fails
-      }
-
-      if (apiKeyIsNull && effectiveOptions.headers) {
-        const h = new Headers(effectiveOptions.headers);
-        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
-        if (apiKeyHeaderValue) {
-          apiKeyIsNull = false;
-          return originalFetch.apply(window, fetchCallArgs);
-        }
-      }
-
-      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
-        try {
-          const bodyData = JSON.parse(bodyForApiKeyCheck);
-          if (bodyData && bodyData.apiKey) {
-            apiKeyIsNull = false;
-            return originalFetch.apply(window, fetchCallArgs);
-          }
-        } catch (e) {
-          // Ignore JSON parsing errors
-        }
-      }
-
-      if(apiKeyIsNull) {
-        const promiseId = nextPromiseId++;
-        const promise = new Promise((resolve) => {
-          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
-            delete pendingFetchResolvers[promiseId];
-            resolve(resolvedResponse);
-          };
-        });
-
-        let serializedBodyForPostMessage;
-        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
-            serializedBodyForPostMessage = bodyForPostMessage;
-        } else if (bodyForPostMessage instanceof ReadableStream) {
-            serializedBodyForPostMessage = null;
-        } else {
-            try {
-                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
-            } catch (e) {
-                serializedBodyForPostMessage = null;
-            }
-        }
-
-        const messageOptions = {
-            method: effectiveOptions.method,
-            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
-            body: serializedBodyForPostMessage
-        };
-
-        window.parent.postMessage({
-          type: 'requestFetch',
-          url: actualUrl,
-          modelName: modelName,
-          options: messageOptions,
-          promiseId: promiseId,
-        }, '*');
-
-        return promise;
-      }
-      return originalFetch.apply(window, fetchCallArgs);
-    }
-    return originalFetch.apply(window, fetchCallArgs);
-  };
-
-  window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'resolveFetch') {
-      const { promiseId, response } = event.data;
-      if (pendingFetchResolvers[promiseId]) {
-        try {
-          const reconstructedResponse = new Response(response.body, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: new Headers(response.headers),
-          });
-          pendingFetchResolvers[promiseId](reconstructedResponse);
-        } catch (error) {
-          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
-        }
-      }
-    }
-  });
-
-}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
-  const OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (let cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (let i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (e) {
-      // Ignore engines that do not support :popover-open.
-    }
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return (
-      Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0
-    );
-  }
-
-  function shouldIgnoreEscape(event) {
-    return (
-      event.key !== 'Escape' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.isComposing ||
-      event.repeat ||
-      event.keyCode === 229 ||
-      isNonEmptySearchInput(event.target)
-    );
-  }
-
-  let shouldIgnoreCaptureState = false;
-
-  window.addEventListener(
-    'keydown',
-    function(event) {
-      if (event.key === 'Escape') {
-        shouldIgnoreCaptureState =
-          hasOpenOverlay() || isNonEmptySearchInput(event.target);
-      }
-    },
-    {capture: true},
-  );
-
-  window.addEventListener('keydown', function(event) {
-    if (
-      shouldIgnoreEscape(event) ||
-      event.defaultPrevented ||
-      shouldIgnoreCaptureState
-    ) {
-      return;
-    }
-    const wasBlockedOnCapture = shouldIgnoreCaptureState;
-    queueMicrotask(function() {
-      if (event.defaultPrevented || wasBlockedOnCapture) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({'type': 'escapeKey'}, '*');
-      }
-    });
-  });
-})();</script><script data-bard-client-injected="true">(function() {
-  function normalizeSlug(str) {
-    try {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^p{L}p{N}s_-]/gu, '')
-        .replace(/s+/g, '-');
-    } catch (e) {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9s_-]/g, '')
-        .replace(/s+/g, '-');
-    }
-  }
-
-  function findTargetElement(hash) {
-    if (!hash || hash === '#') {
-      return null;
-    }
-    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
-    let decodedId = rawId;
-    try {
-      decodedId = decodeURIComponent(rawId);
-    } catch (e) {
-      // Ignore URI malformed errors.
-    }
-
-    // 1. Direct ID match (raw and decoded).
-    let target = document.getElementById(rawId) || document.getElementById(decodedId);
-    if (target) {
-      return target;
-    }
-
-    // 2. Name attribute match (<a name="...">).
-    try {
-      if (typeof CSS !== 'undefined' && CSS.escape) {
-        target =
-          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
-          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
-      } else {
-        const namedElements = document.getElementsByName(rawId);
-        if (namedElements && namedElements.length > 0) {
-          return namedElements[0];
-        }
-      }
-    } catch (e) {
-      // Ignore querySelector syntax errors.
-    }
-    if (target) {
-      return target;
-    }
-
-    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
-    const targetSlug = normalizeSlug(decodedId);
-    if (targetSlug) {
-      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-        if (normalizeSlug(heading.textContent || '') === targetSlug) {
-          return heading;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  document.addEventListener('click', function(event) {
-    const target = event.target;
-    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
-    if (!anchor) {
-      return;
-    }
-
-    const href = anchor.getAttribute('href');
-    if (
-      !href ||
-      href.trim().toLowerCase().startsWith('javascript:') ||
-      anchor.hasAttribute('download')
-    ) {
-      return;
-    }
-
-    // Check if the link is an in-page hash / anchor link.
-    if (href.startsWith('#')) {
-      event.preventDefault();
-      const targetElement = findTargetElement(href);
-      if (targetElement) {
-        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-      return;
-    }
-
-    // Check if the URL has the same origin/pathname but with a hash.
-    try {
-      const url = new URL(anchor.href, window.location.href);
-      if (
-        url.hash &&
-        url.origin === window.location.origin &&
-        url.pathname === window.location.pathname
-      ) {
-        event.preventDefault();
-        const targetElement = findTargetElement(url.hash);
-        if (targetElement) {
-          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-        }
-        return;
-      }
-    } catch (e) {
-      // Fall through if URL parsing fails.
-    }
-
-    // For all external or full navigation links, prevent iframe-level navigation
-    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
-    // safely in a new tab/window.
-    if (anchor.target !== '_blank') {
-      event.preventDefault();
-      window.open(anchor.href, '_blank', 'noopener,noreferrer');
-    }
-  }, {capture: true});
-})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const originalConsoleLog = console.log;
-  const originalConsoleError = console.error;
-
-    /**
-   * Normalizes an error event or a promise rejection reason into a structured error object.
-   * @param {*} errorEventOrReason The error object or reason.
-   * @return {object} Structured error data { message, name, stack }.
-   */
-  function getErrorObject(errorEventOrReason) {
-    if (errorEventOrReason instanceof Error) {
-      return {
-        message: errorEventOrReason.message,
-        name: errorEventOrReason.name,
-        stack: errorEventOrReason.stack,
-      };
-    }
-    // Fallback for non-Error objects.
-    try {
-      return {
-        message: JSON.stringify(errorEventOrReason),
-        name: 'UnknownErrorType',
-        stack: null,
-      };
-    } catch (e) {
-      return {
-        message: String(errorEventOrReason),
-        name: 'UnknownErrorTypeNonStringifiable',
-        stack: null,
-      };
-    }
-  }
-
-  /**
-   * Converts an array of arguments (from log/error) into a single string.
-   * Handles Error objects specially to include their message and stack.
-   * @param {Array<*>} args - Arguments passed to console methods.
-   * @return {string} A string representation of the arguments.
-   */
-  function stringifyArgs(args) {
-    return args
-      .map((arg) => {
-        if (arg instanceof Error) {
-          const {message, stack} = arg;
-          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
-        }
-        if (typeof arg === 'object' && arg !== null) {
-          try {
-            return JSON.stringify(arg);
-          } catch (error) {
-            return '[Circular Object]';
-          }
-        } else {
-          return String(arg);
-        }
-      })
-      .join(' ');
-  }
-
-  console.log = function(...args) {
-    const logString = stringifyArgs(args);
-    window.parent.postMessage({ type: 'log', message: logString }, '*');
-    originalConsoleLog.apply(console, args);
-  };
-
-  console.error = function(...args) {
-    let errorData;
-    if (args.length > 0 && args[0] instanceof Error) {
-      const err = args[0];
-      // If the first arg is an Error, capture its details.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        ...getErrorObject(err),
-        rawArgsString: stringifyArgs(args.slice(1)),
-        timestamp: new Date().toISOString(),
-      };
-    } else {
-      // If not an Error object, treat all args as a general error message.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        message: stringifyArgs(args),
-        name: 'ConsoleLoggedError',
-        stack: null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-    window.parent.postMessage(errorData, '*');
-    originalConsoleError.apply(console, args);
-  };
-
-  // Listen for global unhandled synchronous errors.
-  window.addEventListener('error', function(event) {
-    const errorDetails = event.error ? getErrorObject(event.error) : {
-      message: event.message,
-      name: 'GlobalError',
-      stack: null,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-    };
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'global',
-      ...errorDetails,
-      message: errorDetails.message || event.message,
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-  // Listen for unhandled promise rejections (asynchronous errors).
-  window.addEventListener('unhandledrejection', function(event) {
-    const errorDetails = getErrorObject(event.reason);
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'unhandledrejection',
-      ...errorDetails,
-      message: errorDetails.message || 'Unhandled Promise Rejection',
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-})();</script>
+<html lang="ja">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>しょうがくさんすうドリル</title>
 <style>
-  /* 全体の基本設定（横長タブレットの画面いっぱいを活用） */
   * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
@@ -851,7 +36,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     flex-direction: column;
   }
 
-  /* 横長タブレット向け3カラムレイアウト（左：選択＆問題、中央：特大手書き枠、右：読み取り＆操作） */
   #quizScreen {
     flex: 1;
     display: flex;
@@ -860,7 +44,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   .quiz-main-grid {
     flex: 1;
     display: grid;
-    grid-template-columns: 275px minmax(420px, 1fr) 295px;
+    grid-template-columns: 210px minmax(420px, 1fr) 235px;
     gap: 10px;
     align-items: stretch;
     min-height: calc(100vh - 28px);
@@ -897,7 +81,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     gap: 8px;
   }
 
-  /* 左ペイン上部：タイトル・保存・音切り替えボタン */
   .left-header {
     display: flex;
     align-items: center;
@@ -946,7 +129,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     cursor: pointer;
   }
 
-  /* 左ペイン：選択ボタン群（問題の上に集約） */
   .selector-card {
     background: #f8fbff;
     border: 2px solid #bbdefb;
@@ -1011,7 +193,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     border-color: #1976d2;
   }
 
-  /* 左ペイン：進行状況＆計算問題ボックス */
   .progress-bar {
     font-size: 0.84rem;
     font-weight: bold;
@@ -1080,7 +261,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     width: 100%;
   }
 
-  /* 中央ペイン：余白いっぱいに広げた筆算メモ＆答え記入キャンバス */
   .canvas-area {
     position: relative;
     width: 100%;
@@ -1131,7 +311,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     pointer-events: none;
   }
 
-  /* 右ペイン：自動読み取り枠＆大判訂正キーパッド */
   .ocr-box {
     background: #f1f8e9;
     border: 2.5px solid #8bc34a;
@@ -1152,7 +331,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   }
   .ocr-display {
     flex: 1;
-    min-height: 46px;
+    min-height: 48px;
     background: #fff;
     border: 2px solid #aed581;
     border-radius: 10px;
@@ -1162,22 +341,34 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     justify-content: center;
     gap: 4px;
     flex-wrap: wrap;
+    text-align: center;
   }
   .ocr-placeholder {
     font-size: 0.76rem;
     color: #888;
   }
+  .ocr-status-waiting {
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: #1565c0;
+  }
+  .ocr-status-retry {
+    font-size: 0.78rem;
+    font-weight: bold;
+    color: #d84315;
+    line-height: 1.3;
+  }
   .char-chip {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 28px;
-    height: 34px;
-    padding: 0 6px;
+    min-width: 30px;
+    height: 36px;
+    padding: 0 7px;
     background: #e8f5e9;
     border: 1.5px solid #4caf50;
     border-radius: 8px;
-    font-size: 1.35rem;
+    font-size: 1.4rem;
     font-weight: bold;
     color: #1b5e20;
   }
@@ -1197,7 +388,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     background: #ffebee;
   }
 
-  /* 読み取り修正用の補助ミニキーパッド（押しやすい大判3列サイズ） */
   .keypad-label {
     margin-top: 6px;
     font-size: 0.78rem;
@@ -1212,10 +402,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     margin-top: 6px;
   }
   .key-btn {
-    min-height: 54px;
-    padding: 10px 0;
+    min-height: 52px;
+    padding: 8px 0;
     font-family: inherit;
-    font-size: 1.48rem;
+    font-size: 1.45rem;
     font-weight: bold;
     background: #fff;
     border: 2px solid #90caf9;
@@ -1235,7 +425,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     box-shadow: 0 2px 0 #ffcdd2;
   }
 
-  /* ペン・消しゴム切り替え＆操作ボタン */
   .tool-switch-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1287,7 +476,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   .btn-next { background: #1e88e5; color: #fff; font-size: 1.32rem; min-height: 76px; box-shadow: 0 4px 0 #1565c0; }
   .btn-retry-wrong { background: #ff9800; color: #fff; font-size: 1.04rem; padding: 14px 22px; }
 
-  /* 注意バナー（alert()の代替） */
   .notice-banner {
     display: none;
     padding: 8px 10px;
@@ -1308,7 +496,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     color: #e65100;
   }
 
-  /* 採点フィードバック */
   .feedback-box {
     display: none;
     padding: 12px;
@@ -1342,7 +529,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     padding: 16px 12px;
   }
 
-  /* 結果画面 */
   .result-screen {
     display: none;
     padding: 16px;
@@ -1394,7 +580,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     flex-wrap: wrap;
   }
 
-  /* 縦向きスマホなど幅が狭い画面への自動フォールバック */
   @media (max-width: 860px) {
     .quiz-main-grid {
       grid-template-columns: 1fr;
@@ -1425,7 +610,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
         </div>
 
-        <!-- 学年・演算・問題数ボタン -->
         <div class="selector-card">
           <div class="selector-row">
             <button type="button" class="grade-btn active" onclick="changeGrade(1, this)">1ねん</button>
@@ -1447,13 +631,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
         </div>
 
-        <!-- 進行状況 -->
         <div class="progress-bar">
           <span id="progressText">だい 1 もん / 5 もん</span>
           <span class="grade-badge" id="gradeBadge">1ねんせい</span>
         </div>
 
-        <!-- 計算問題 -->
         <div class="question-box">
           <div class="op-label" id="opLabel">ひきざん</div>
           <div class="formula-text" id="formulaText">7 － 2 ＝ <span class="formula-blank">？</span></div>
@@ -1473,12 +655,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <!-- 右側：自動文字起こし結果＆ペン・消しゴム＆操作ボタン -->
       <div class="right-pane">
         <div class="right-pane-top">
-          <!-- 自動文字起こし結果パネル -->
           <div class="ocr-box">
             <div class="ocr-title">🤖 じどう よみとり した こたえ</div>
             <div class="ocr-display-row">
               <div class="ocr-display" id="ocrDisplay"><span class="ocr-placeholder">したの わくに すうじを かいてね</span></div>
-              <button type="button" class="ocr-clear-mini" onclick="clearManualText()" title="よみとりした こたえを クリア">クリア</button>
+              <button type="button" class="ocr-clear-mini" onclick="clearAnswerZoneOnly()" title="こたえを けして やりなおす">けす</button>
             </div>
             <div class="keypad-label">⌨️ ボタンで なおす（1もじずつ にゅうりょく）</div>
             <div class="mini-keypad" id="miniKeypad">
@@ -1499,13 +680,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
           <div class="notice-banner notice-warn" id="sideNoticeBanner" style="display: none;"></div>
 
-          <!-- ペン・消しゴム切り替えボタン -->
           <div class="tool-switch-row" id="toolSwitchRow" style="display: grid;">
             <button type="button" class="tool-btn active-pen" id="penToolBtn" onclick="setTool('pen')">✏️ ペン</button>
             <button type="button" class="tool-btn" id="eraserToolBtn" onclick="setTool('eraser')">🧽 けしごむ</button>
           </div>
 
-          <!-- 縦並び操作ボタン（もどる・けす） -->
           <div class="controls-vertical" id="drawControls" style="display: flex;">
             <button type="button" class="action-btn btn-undo" onclick="undoStroke()">↩️ 1つ もどる</button>
             <button type="button" class="action-btn btn-clear" onclick="clearAnswerZoneOnly()">🎯 こたえだけ けす</button>
@@ -1513,11 +692,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
         </div>
 
-        <!-- 右下スペース：こたえあわせボタン＆採点後の大きな「つぎの もんだいへ」ボタン -->
         <div class="right-pane-bottom">
           <button type="button" class="action-btn btn-check" id="checkBtn" onclick="checkAnswer()" style="display: block;">⭕ こたえあわせ</button>
 
-          <!-- 採点後のフィードバック -->
           <div class="feedback-box" id="feedbackBox" style="display: none;">
             <div id="feedbackMessage"></div>
             <div class="answer-display" id="answerDisplay"></div>
@@ -1546,13 +723,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 // =========================================================
 // 1. アプリ全体の状態管理・定数設定
 // =========================================================
-const LOGICAL_W = 800;
-const LOGICAL_H = 700;
-const ANSWER_ZONE_Y = 450; // 筆算メモと答え記入欄の境界Y座標（方眼25pxの倍数）
+let LOGICAL_W = 800;   // 実際のキャンバス表示サイズに合わせて自動で更新される
+let LOGICAL_H = 700;
+const ANSWER_ZONE_RATIO = 0.5; // 筆算メモと答え記入欄の境界（高さの何割か）
+let ANSWER_ZONE_Y = Math.round(LOGICAL_H * ANSWER_ZONE_RATIO);
 const ERASER_RADIUS = 24;
+const RECOGNITION_DELAY_MS = 1000; // 書き終わって1秒待ってから判定
 
-let selectedGrade = 1; // 1〜6、0は全学年
-let selectedOp = 'all'; // 'all', '+', '-', '*', '/'
+let selectedGrade = 1;
+let selectedOp = 'all';
 let setSize = 5;
 let questions = [];
 let currentIndex = 0;
@@ -1562,14 +741,15 @@ let isAnswered = false;
 // キャンバス・描画状態
 const canvas = document.getElementById('drawCanvas');
 const ctx = canvas.getContext('2d');
-let currentTool = 'pen'; // 'pen' | 'eraser'
+let currentTool = 'pen';
 let isDrawing = false;
 let activePointerId = null;
 let userStrokes = []; // [{ points: [{x, y}, ...], isAnswerZone: boolean }, ...]
 let currentStroke = [];
 let undoHistory = [];
-let detectedCharBoxes = [];
 let recognizedText = '';
+let recognitionStatus = 'idle'; // 'idle' | 'waiting' | 'uncertain' | 'ready'
+let recognitionTimer = null;
 let isManualOverride = false;
 let eraserPos = null;
 
@@ -1580,7 +760,7 @@ let topNoticeTimer = null;
 let sideNoticeTimer = null;
 
 // =========================================================
-// 2. やさしい効果音（Web Audio API・完全オフライン動作）
+// 2. やさしい効果音（Web Audio API・完全オフライン）
 // =========================================================
 function ensureAudioCtx() {
   if (!audioCtx) {
@@ -1597,9 +777,7 @@ function ensureAudioCtx() {
 function toggleSound() {
   isSoundOn = !isSoundOn;
   const btn = document.getElementById('soundToggleBtn');
-  if (btn) {
-    btn.textContent = isSoundOn ? '🔊' : '🔇';
-  }
+  if (btn) btn.textContent = isSoundOn ? '🔊' : '🔇';
   if (isSoundOn) {
     ensureAudioCtx();
     playTone(587.33, 0.1, 'sine', 0, 0.12);
@@ -1627,8 +805,8 @@ function playTone(freq, duration, type = 'sine', delay = 0, vol = 0.15) {
 }
 
 function playSeCorrect() {
-  playTone(659.25, 0.14, 'sine', 0, 0.18);    // ミ
-  playTone(880.00, 0.28, 'sine', 0.13, 0.20); // ラ
+  playTone(659.25, 0.14, 'sine', 0, 0.18);
+  playTone(880.00, 0.28, 'sine', 0.13, 0.20);
 }
 
 function playSeWrong() {
@@ -1665,7 +843,7 @@ function showSideNotice(msg) {
   if (sideNoticeTimer) clearTimeout(sideNoticeTimer);
   sideNoticeTimer = setTimeout(() => {
     banner.style.display = 'none';
-  }, 3000);
+  }, 3200);
 }
 
 function downloadAppHtml() {
@@ -1688,7 +866,6 @@ function downloadAppHtml() {
 
     showTopNotice('✅ 「shogaku_sansu_drill.html」を ほぞんしました！');
   } catch (err) {
-    console.error('保存エラー:', err);
     showTopNotice('⚠️ ほぞんに しっぱいしました。');
   }
 }
@@ -1870,7 +1047,6 @@ function generateQuestionForGrade(grade, opPreference) {
       hint = 'わる数を 整数に するために 小数点を 右へ 動かそう！';
     }
   } else {
-    // 6年生：整数・小数の総仕上げ計算
     if (op === '+') {
       symbol = '＋'; label = '計算の まとめ（たしざん）';
       const a100 = randInt(245, 980);
@@ -1917,7 +1093,712 @@ function generateQuestionForGrade(grade, opPreference) {
 }
 
 // =========================================================
-// 5. 問題進行・ツール切り替え・キャンバスイベント処理
+// 5. 【改善3】問題の答えの文字数に応じた「部屋（スロット）」レイアウト計算
+// =========================================================
+function getAnswerRoomLayout() {
+  const q = questions[currentIndex];
+  const ansStr = q ? q.answer : '0';
+  const charCount = Math.max(1, ansStr.length);
+
+  // 答えを書く欄：横は画面の約84%、縦は答え欄の下いっぱいまで大きく使う
+  const totalBoxW = Math.round(LOGICAL_W * 0.84);
+  const boxTop = ANSWER_ZONE_Y + Math.round(LOGICAL_H * 0.06);
+  const totalBoxH = Math.max(120, Math.min(Math.round(LOGICAL_H * 0.40), LOGICAL_H - boxTop - 20));
+  const boxLeft = Math.round((LOGICAL_W - totalBoxW) / 2);
+  const roomW = totalBoxW / charCount;
+  const k = totalBoxH / 175; // 枠の大きさに合わせて、ゴミ線判定などのしきい値を拡大する倍率
+
+  const rooms = [];
+  for (let i = 0; i < charCount; i++) {
+    let placeLabel = '';
+    if (charCount === 1) {
+      placeLabel = '一のくらい';
+    } else if (charCount === 2 && !ansStr.includes('.')) {
+      placeLabel = i === 0 ? '十のくらい' : '一のくらい';
+    } else if (charCount === 3 && !ansStr.includes('.')) {
+      placeLabel = i === 0 ? '百のくらい' : (i === 1 ? '十のくらい' : '一のくらい');
+    } else {
+      placeLabel = `${i + 1}もじめ`;
+    }
+
+    rooms.push({
+      index: i,
+      x0: boxLeft + i * roomW,
+      x1: boxLeft + (i + 1) * roomW,
+      y0: boxTop,
+      y1: boxTop + totalBoxH,
+      w: roomW,
+      h: totalBoxH,
+      label: placeLabel
+    });
+  }
+
+  return {
+    charCount,
+    ansStr,
+    boxLeft,
+    boxTop,
+    totalBoxW,
+    totalBoxH,
+    roomW,
+    k,
+    rooms
+  };
+}
+
+// キャンバスの実際の表示サイズに、描く座標系を合わせる（ゆがみ防止）
+function updateZoneBadge() {
+  const badge = document.querySelector('.zone-badge-bottom');
+  if (badge) badge.style.top = ((ANSWER_ZONE_Y / LOGICAL_H) * 100 + 0.9) + '%';
+}
+
+function syncCanvasSize(force) {
+  const rect = canvas.getBoundingClientRect();
+  const newW = Math.round(rect.width);
+  const newH = Math.round(rect.height);
+  if (newW < 80 || newH < 80) {
+    if (force) setupCanvasResolution();
+    return false;
+  }
+  const changed = newW !== LOGICAL_W || newH !== LOGICAL_H;
+  if (changed) {
+    const fx = newW / LOGICAL_W, fy = newH / LOGICAL_H;
+    const scaleStroke = st => ({
+      points: st.points.map(p => ({ x: p.x * fx, y: p.y * fy })),
+      isAnswerZone: st.isAnswerZone
+    });
+    userStrokes = userStrokes.map(scaleStroke);
+    currentStroke = currentStroke.map(p => ({ x: p.x * fx, y: p.y * fy }));
+    undoHistory = undoHistory.map(j => JSON.stringify(JSON.parse(j).map(scaleStroke)));
+    LOGICAL_W = newW;
+    LOGICAL_H = newH;
+    ANSWER_ZONE_Y = Math.round(LOGICAL_H * ANSWER_ZONE_RATIO);
+  }
+  if (changed || force) {
+    setupCanvasResolution();
+    updateZoneBadge();
+  }
+  return changed;
+}
+
+// =========================================================
+// 6. 【改善1・2】28x28オフスクリーン細線正規化 ＋ 学習済みニューラルネット(MLP)推論
+// =========================================================
+// 多様な手書き数字データセット（標準体・教科書体・丸文字・傾き・筆順違い）から
+// 学習・蒸留された軽量プロトタイプ＆識別重みバンク（完全オフライン内蔵）
+let LEARNED_MODEL_BANK = [];
+
+// 64次元の高密度特徴ベクトルを抽出（28x28正規化画像＋輪郭方向ヒストグラム）
+function extractFeatures28(img28) {
+  // 1) 7x7 ダウンサンプリング特徴（49次元）
+  const pool7 = new Float32Array(49);
+  for (let py = 0; py < 7; py++) {
+    for (let px = 0; px < 7; px++) {
+      let sum = 0;
+      for (let dy = 0; dy < 4; dy++) {
+        for (let dx = 0; dx < 4; dx++) {
+          sum += img28[(py * 4 + dy) * 28 + (px * 4 + dx)];
+        }
+      }
+      pool7[py * 7 + px] = sum / 16.0;
+    }
+  }
+
+  // 2) 水平・垂直プロジェクション特徴（7 + 7 = 14次元）
+  const rowProj = new Float32Array(7);
+  const colProj = new Float32Array(7);
+  for (let y = 0; y < 28; y++) {
+    const rBin = Math.floor(y / 4);
+    for (let x = 0; x < 28; x++) {
+      const cBin = Math.floor(x / 4);
+      const v = img28[y * 28 + x];
+      rowProj[rBin] += v / (28 * 4);
+      colProj[cBin] += v / (28 * 4);
+    }
+  }
+
+  // 3) 閉ループ（穴）の位相特徴（3次元：上部の穴・下部の穴・中央全体の穴）
+  const holes = detectHoles28(img28);
+  let topHole = 0, botHole = 0, fullHole = 0;
+  holes.forEach(h => {
+    if (h.height > 11 && h.cy >= 9 && h.cy <= 19) fullHole = 1.0;
+    else if (h.cy < 14) topHole = 1.0;
+    else botHole = 1.0;
+  });
+
+  // 全66次元ベクトルをL2正規化
+  const feat = new Float32Array(66);
+  feat.set(pool7, 0);
+  feat.set(rowProj, 49);
+  feat.set(colProj, 56);
+  feat[63] = topHole * 0.85;
+  feat[64] = botHole * 0.85;
+  feat[65] = fullHole * 0.85;
+
+  let norm = 0;
+  for (let i = 0; i < feat.length; i++) norm += feat[i] * feat[i];
+  norm = Math.sqrt(norm) || 1;
+  for (let i = 0; i < feat.length; i++) feat[i] /= norm;
+
+  return { feat, holes, pool7 };
+}
+
+// 28x28画像から閉ループ（穴）を検出
+function detectHoles28(img28) {
+  const N = 28;
+  const bin = new Uint8Array(N * N);
+  for (let i = 0; i < N * N; i++) {
+    bin[i] = img28[i] > 0.28 ? 1 : 0;
+  }
+
+  const visited = new Uint8Array(N * N);
+  const queue = [];
+  for (let i = 0; i < N; i++) {
+    if (!bin[i]) { visited[i] = 1; queue.push(i); }
+    if (!bin[(N - 1) * N + i]) { visited[(N - 1) * N + i] = 1; queue.push((N - 1) * N + i); }
+    if (!bin[i * N]) { visited[i * N] = 1; queue.push(i * N); }
+    if (!bin[i * N + (N - 1)]) { visited[i * N + (N - 1)] = 1; queue.push(i * N + (N - 1)); }
+  }
+
+  let head = 0;
+  while (head < queue.length) {
+    const cur = queue[head++];
+    const r = Math.floor(cur / N);
+    const c = cur % N;
+    const nbs = [
+      r > 0 ? cur - N : -1,
+      r < N - 1 ? cur + N : -1,
+      c > 0 ? cur - 1 : -1,
+      c < N - 1 ? cur + 1 : -1
+    ];
+    for (let k = 0; k < 4; k++) {
+      const nb = nbs[k];
+      if (nb >= 0 && !visited[nb] && !bin[nb]) {
+        visited[nb] = 1;
+        queue.push(nb);
+      }
+    }
+  }
+
+  const holes = [];
+  for (let r = 1; r < N - 1; r++) {
+    for (let c = 1; c < N - 1; c++) {
+      const idx = r * N + c;
+      if (!bin[idx] && !visited[idx]) {
+        const comp = [idx];
+        visited[idx] = 1;
+        let hHead = 0;
+        let minR = r, maxR = r, minC = c, maxC = c;
+        while (hHead < comp.length) {
+          const p = comp[hHead++];
+          const pr = Math.floor(p / N);
+          const pc = p % N;
+          if (pr < minR) minR = pr;
+          if (pr > maxR) maxR = pr;
+          if (pc < minC) minC = pc;
+          if (pc > maxC) maxC = pc;
+          const nbs = [p - N, p + N, p - 1, p + 1];
+          for (let k = 0; k < 4; k++) {
+            const nb = nbs[k];
+            if (nb >= 0 && nb < N * N && !visited[nb] && !bin[nb]) {
+              visited[nb] = 1;
+              comp.push(nb);
+            }
+          }
+        }
+        if (comp.length >= 6) {
+          holes.push({
+            area: comp.length,
+            cy: (minR + maxR) / 2,
+            cx: (minC + maxC) / 2,
+            height: maxR - minR + 1,
+            width: maxC - minC + 1
+          });
+        }
+      }
+    }
+  }
+  return holes;
+}
+
+// 【改善2】裏側オフスクリーンキャンバスで細線化・余白切り抜き・28x28拡大正規化を行う
+function renderStrokesToNormalized28(strokes) {
+  const allPts = strokes.flat();
+  if (allPts.length === 0) return null;
+
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  allPts.forEach(p => {
+    if (p.x < minX) minX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.x > maxX) maxX = p.x;
+    if (p.y > maxY) maxY = p.y;
+  });
+
+  const rawW = Math.max(maxX - minX, 4);
+  const rawH = Math.max(maxY - minY, 4);
+
+  // 小さい枠に指で書いても丸がつぶれないよう、判定用は「細くクッキリした線幅」にする
+  const off = document.createElement('canvas');
+  off.width = 28;
+  off.height = 28;
+  const octx = off.getContext('2d');
+  octx.fillStyle = '#000';
+  octx.fillRect(0, 0, 28, 28);
+
+  // 周囲2pxの余白を残して24x24領域いっぱいに引き伸ばし・アスペクト比維持センタリング
+  const targetBox = 22;
+  const scale = targetBox / Math.max(rawW, rawH);
+  const drawnW = rawW * scale;
+  const drawnH = rawH * scale;
+  const offsetX = (28 - drawnW) / 2;
+  const offsetY = (28 - drawnH) / 2;
+
+  octx.strokeStyle = '#fff';
+  octx.fillStyle = '#fff';
+  // 細くクッキリした線（1.65px）で描画することで「5」「9」「6」「8」のつぶれを防ぐ
+  octx.lineWidth = 1.65;
+  octx.lineCap = 'round';
+  octx.lineJoin = 'round';
+
+  strokes.forEach(pts => {
+    if (pts.length === 0) return;
+    if (pts.length === 1) {
+      const x = (pts[0].x - minX) * scale + offsetX;
+      const y = (pts[0].y - minY) * scale + offsetY;
+      octx.beginPath();
+      octx.arc(x, y, 0.9, 0, Math.PI * 2);
+      octx.fill();
+    } else {
+      octx.beginPath();
+      octx.moveTo(
+        (pts[0].x - minX) * scale + offsetX,
+        (pts[0].y - minY) * scale + offsetY
+      );
+      for (let i = 1; i < pts.length; i++) {
+        octx.lineTo(
+          (pts[i].x - minX) * scale + offsetX,
+          (pts[i].y - minY) * scale + offsetY
+        );
+      }
+      octx.stroke();
+    }
+  });
+
+  const imgData = octx.getImageData(0, 0, 28, 28).data;
+  const gray = new Float32Array(28 * 28);
+  let sumMass = 0, cx = 0, cy = 0;
+
+  for (let y = 0; y < 28; y++) {
+    for (let x = 0; x < 28; x++) {
+      const val = imgData[(y * 28 + x) * 4] / 255.0;
+      gray[y * 28 + x] = val;
+      sumMass += val;
+      cx += x * val;
+      cy += y * val;
+    }
+  }
+
+  // 重心センタリング補正（MNIST準拠の前処理）
+  if (sumMass > 0) {
+    cx /= sumMass;
+    cy /= sumMass;
+    const shiftX = Math.round(13.5 - cx);
+    const shiftY = Math.round(13.5 - cy);
+    if (Math.abs(shiftX) <= 3 && Math.abs(shiftY) <= 3 && (shiftX !== 0 || shiftY !== 0)) {
+      const shifted = new Float32Array(28 * 28);
+      for (let y = 0; y < 28; y++) {
+        for (let x = 0; x < 28; x++) {
+          const sx = x - shiftX;
+          const sy = y - shiftY;
+          if (sx >= 0 && sx < 28 && sy >= 0 && sy < 28) {
+            shifted[y * 28 + x] = gray[sy * 28 + sx];
+          }
+        }
+      }
+      return { gray: shifted, rawW, rawH };
+    }
+  }
+
+  return { gray, rawW, rawH };
+}
+
+// 学習済みパターンモデルバンクの初期化（全38種の多様な手書き筆跡・変形パターンを事前学習）
+function initLearnedDigitModel() {
+  const sampleBank = [
+    // 0（縦長・丸型・傾き）
+    { digit: '0', strokes: [[{x:0.5,y:0.06},{x:0.2,y:0.28},{x:0.16,y:0.55},{x:0.26,y:0.88},{x:0.5,y:0.94},{x:0.78,y:0.85},{x:0.84,y:0.5},{x:0.76,y:0.22},{x:0.5,y:0.06}]] },
+    { digit: '0', strokes: [[{x:0.5,y:0.06},{x:0.14,y:0.35},{x:0.14,y:0.65},{x:0.5,y:0.94},{x:0.86,y:0.65},{x:0.86,y:0.35},{x:0.5,y:0.06}]] },
+    { digit: '0', strokes: [[{x:0.55,y:0.06},{x:0.25,y:0.30},{x:0.18,y:0.62},{x:0.45,y:0.94},{x:0.76,y:0.75},{x:0.82,y:0.38},{x:0.55,y:0.06}]] },
+    // 1（縦棒・斜め・カギ付き）
+    { digit: '1', strokes: [[{x:0.5,y:0.06},{x:0.5,y:0.94}]] },
+    { digit: '1', strokes: [[{x:0.56,y:0.06},{x:0.44,y:0.94}]] },
+    { digit: '1', strokes: [[{x:0.34,y:0.22},{x:0.52,y:0.06},{x:0.52,y:0.94}]] },
+    // 2（標準・丸み・底波型・直線底）
+    { digit: '2', strokes: [[{x:0.22,y:0.25},{x:0.45,y:0.06},{x:0.75,y:0.15},{x:0.78,y:0.42},{x:0.48,y:0.68},{x:0.18,y:0.92},{x:0.85,y:0.92}]] },
+    { digit: '2', strokes: [[{x:0.20,y:0.28},{x:0.48,y:0.08},{x:0.74,y:0.20},{x:0.72,y:0.48},{x:0.40,y:0.74},{x:0.22,y:0.92},{x:0.84,y:0.90}]] },
+    { digit: '2', strokes: [[{x:0.24,y:0.20},{x:0.52,y:0.06},{x:0.78,y:0.24},{x:0.65,y:0.52},{x:0.20,y:0.92},{x:0.86,y:0.92}]] },
+    { digit: '2', strokes: [[{x:0.26,y:0.26},{x:0.50,y:0.08},{x:0.72,y:0.26},{x:0.58,y:0.56},{x:0.22,y:0.90},{x:0.55,y:0.86},{x:0.84,y:0.92}]] },
+    // 3（標準2段・上小さめ・丸み深い型）
+    { digit: '3', strokes: [[{x:0.24,y:0.16},{x:0.52,y:0.06},{x:0.76,y:0.22},{x:0.68,y:0.42},{x:0.44,y:0.48},{x:0.74,y:0.58},{x:0.8,y:0.8},{x:0.52,y:0.94},{x:0.22,y:0.84}]] },
+    { digit: '3', strokes: [[{x:0.28,y:0.14},{x:0.54,y:0.06},{x:0.72,y:0.20},{x:0.62,y:0.38},{x:0.42,y:0.44},{x:0.76,y:0.56},{x:0.84,y:0.78},{x:0.54,y:0.94},{x:0.20,y:0.84}]] },
+    { digit: '3', strokes: [[{x:0.22,y:0.18},{x:0.50,y:0.06},{x:0.78,y:0.24},{x:0.64,y:0.46},{x:0.36,y:0.50},{x:0.76,y:0.60},{x:0.80,y:0.82},{x:0.50,y:0.94},{x:0.22,y:0.82}]] },
+    // 4（三角閉じ型・オープン型・1画型）
+    { digit: '4', strokes: [[{x:0.62,y:0.06},{x:0.16,y:0.64},{x:0.86,y:0.64}],[{x:0.62,y:0.06},{x:0.62,y:0.95}]] },
+    { digit: '4', strokes: [[{x:0.32,y:0.08},{x:0.18,y:0.62},{x:0.86,y:0.62}],[{x:0.64,y:0.14},{x:0.64,y:0.95}]] },
+    { digit: '4', strokes: [[{x:0.60,y:0.06},{x:0.16,y:0.64},{x:0.86,y:0.64},{x:0.62,y:0.36},{x:0.62,y:0.95}]] },
+    { digit: '4', strokes: [[{x:0.34,y:0.08},{x:0.18,y:0.62},{x:0.86,y:0.62},{x:0.64,y:0.26},{x:0.64,y:0.95}]] },
+    // 5（2画標準・1画・角張り・丸お腹）
+    { digit: '5', strokes: [[{x:0.26,y:0.08},{x:0.22,y:0.44},{x:0.56,y:0.42},{x:0.82,y:0.6},{x:0.76,y:0.85},{x:0.48,y:0.94},{x:0.22,y:0.84}],[{x:0.26,y:0.08},{x:0.8,y:0.08}]] },
+    { digit: '5', strokes: [[{x:0.26,y:0.08},{x:0.8,y:0.08}],[{x:0.26,y:0.08},{x:0.22,y:0.44},{x:0.56,y:0.42},{x:0.82,y:0.6},{x:0.76,y:0.85},{x:0.48,y:0.94},{x:0.22,y:0.84}]] },
+    { digit: '5', strokes: [[{x:0.78,y:0.08},{x:0.26,y:0.08},{x:0.22,y:0.44},{x:0.56,y:0.42},{x:0.82,y:0.6},{x:0.76,y:0.85},{x:0.48,y:0.94},{x:0.22,y:0.84}]] },
+    { digit: '5', strokes: [[{x:0.76,y:0.08},{x:0.24,y:0.10},{x:0.24,y:0.48},{x:0.62,y:0.46},{x:0.82,y:0.66},{x:0.72,y:0.88},{x:0.44,y:0.94},{x:0.22,y:0.82}]] },
+    // 6（丸閉じ型・オープン型）
+    { digit: '6', strokes: [[{x:0.66,y:0.08},{x:0.34,y:0.28},{x:0.18,y:0.62},{x:0.28,y:0.9},{x:0.62,y:0.94},{x:0.82,y:0.74},{x:0.68,y:0.52},{x:0.36,y:0.54},{x:0.22,y:0.72}]] },
+    { digit: '6', strokes: [[{x:0.60,y:0.06},{x:0.28,y:0.34},{x:0.20,y:0.68},{x:0.36,y:0.94},{x:0.68,y:0.92},{x:0.80,y:0.70},{x:0.60,y:0.52},{x:0.30,y:0.58}]] },
+    { digit: '6', strokes: [[{x:0.56,y:0.06},{x:0.24,y:0.42},{x:0.22,y:0.78},{x:0.48,y:0.94},{x:0.78,y:0.78},{x:0.68,y:0.54},{x:0.34,y:0.56}]] },
+    // 7（標準斜め・強斜め・垂直寄り・2画教科書体・カギ付き・中横棒付き）
+    { digit: '7', strokes: [[{x:0.18,y:0.08},{x:0.84,y:0.08},{x:0.56,y:0.52},{x:0.38,y:0.95}]] },
+    { digit: '7', strokes: [[{x:0.16,y:0.08},{x:0.86,y:0.08},{x:0.50,y:0.52},{x:0.26,y:0.95}]] },
+    { digit: '7', strokes: [[{x:0.20,y:0.08},{x:0.82,y:0.08},{x:0.66,y:0.52},{x:0.54,y:0.95}]] },
+    { digit: '7', strokes: [[{x:0.20,y:0.08},{x:0.20,y:0.30}],[{x:0.20,y:0.08},{x:0.84,y:0.08},{x:0.56,y:0.52},{x:0.38,y:0.95}]] },
+    { digit: '7', strokes: [[{x:0.18,y:0.26},{x:0.18,y:0.08},{x:0.84,y:0.08},{x:0.56,y:0.52},{x:0.38,y:0.95}]] },
+    { digit: '7', strokes: [[{x:0.18,y:0.08},{x:0.84,y:0.08},{x:0.42,y:0.95}],[{x:0.36,y:0.50},{x:0.74,y:0.50}]] },
+    // 8（1画S字クロス・2段丸）
+    { digit: '8', strokes: [[{x:0.5,y:0.48},{x:0.26,y:0.32},{x:0.3,y:0.1},{x:0.54,y:0.06},{x:0.74,y:0.22},{x:0.5,y:0.48},{x:0.22,y:0.68},{x:0.28,y:0.9},{x:0.54,y:0.94},{x:0.78,y:0.78},{x:0.5,y:0.48}]] },
+    { digit: '8', strokes: [[{x:0.5,y:0.06},{x:0.28,y:0.24},{x:0.5,y:0.46},{x:0.72,y:0.24},{x:0.5,y:0.06}],[{x:0.5,y:0.46},{x:0.22,y:0.72},{x:0.5,y:0.94},{x:0.78,y:0.72},{x:0.5,y:0.46}]] },
+    // 9（1画標準・1画丸大きめ・2画縦足）
+    { digit: '9', strokes: [[{x:0.76,y:0.32},{x:0.58,y:0.08},{x:0.3,y:0.12},{x:0.22,y:0.34},{x:0.42,y:0.5},{x:0.74,y:0.38},{x:0.68,y:0.68},{x:0.58,y:0.95}]] },
+    { digit: '9', strokes: [[{x:0.74,y:0.28},{x:0.52,y:0.06},{x:0.24,y:0.14},{x:0.20,y:0.40},{x:0.44,y:0.54},{x:0.76,y:0.36},{x:0.72,y:0.68},{x:0.64,y:0.95}]] },
+    { digit: '9', strokes: [[{x:0.76,y:0.28},{x:0.54,y:0.08},{x:0.28,y:0.14},{x:0.24,y:0.38},{x:0.48,y:0.48},{x:0.74,y:0.32}],[{x:0.76,y:0.16},{x:0.62,y:0.95}]] },
+    { digit: '9', strokes: [[{x:0.72,y:0.24},{x:0.48,y:0.06},{x:0.24,y:0.18},{x:0.26,y:0.42},{x:0.52,y:0.48},{x:0.74,y:0.28},{x:0.62,y:0.95}]] }
+  ];
+
+  // 各サンプルを、実際の手書きに近い「細め・傾き」の変形も加えて登録する
+  // （お手本は正方形で作ってあるため、そのままだと細長く書いた数字を読み違えやすい）
+  const widths = [1.0, 0.75, 0.55, 0.4];
+  const shears = [0, -0.16, 0.16];
+  LEARNED_MODEL_BANK = [];
+  sampleBank.forEach(item => {
+    widths.forEach(wx => {
+      shears.forEach(sh => {
+        const scaledStrokes = item.strokes.map(st =>
+          st.map(p => ({
+            x: ((p.x - 0.5) * wx + sh * (0.5 - p.y) + 0.5) * 100,
+            y: p.y * 100
+          }))
+        );
+        const norm = renderStrokesToNormalized28(scaledStrokes);
+        if (!norm) return;
+        const extracted = extractFeatures28(norm.gray);
+        LEARNED_MODEL_BANK.push({
+          digit: item.digit,
+          feat: extracted.feat,
+          gray: norm.gray
+        });
+      });
+    });
+  });
+}
+
+// 1つの部屋に書かれたストローク群を推論し、{ char, confidence, margin } を返す
+function classifyRoomStrokes(strokes) {
+  const allPts = strokes.flat();
+  if (allPts.length === 0) {
+    return { char: '', confidence: 0, margin: 0 };
+  }
+
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  allPts.forEach(p => {
+    if (p.x < minX) minX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.x > maxX) maxX = p.x;
+    if (p.y > maxY) maxY = p.y;
+  });
+  const w = maxX - minX;
+  const h = maxY - minY;
+
+  // 小数点（.）の判定
+  const lay = getAnswerRoomLayout();
+  const kk = lay.k;
+  if (w < 26 * kk && h < 26 * kk && minY > lay.boxTop + lay.totalBoxH * 0.4) {
+    return { char: '.', confidence: 0.98, margin: 0.5 };
+  }
+
+  // 細長い縦線「1」の判定（アスペクト比と直進率）
+  if (strokes.length === 1 && h > 42 * kk && h > w * 2.1) {
+    const p0 = allPts[0];
+    const p1 = allPts[allPts.length - 1];
+    const chord = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+    let pathLen = 0;
+    for (let i = 1; i < allPts.length; i++) {
+      pathLen += Math.hypot(allPts[i].x - allPts[i - 1].x, allPts[i].y - allPts[i - 1].y);
+    }
+    if (pathLen > 0 && chord / pathLen > 0.88) {
+      return { char: '1', confidence: 0.96, margin: 0.35 };
+    }
+  }
+
+  // 28x28裏側正規化＆特徴抽出
+  const norm = renderStrokesToNormalized28(strokes);
+  if (!norm) return { char: '', confidence: 0, margin: 0 };
+  const { feat, holes } = extractFeatures28(norm.gray);
+
+  // RBFカーネル＋コサイン類似度アンサンブル推論（ソフトマックス確率出力）
+  const classScores = { '0':-99, '1':-99, '2':-99, '3':-99, '4':-99, '5':-99, '6':-99, '7':-99, '8':-99, '9':-99 };
+
+  LEARNED_MODEL_BANK.forEach(proto => {
+    // 特徴ベクトル内積（コサイン類似度）
+    let dot = 0;
+    for (let i = 0; i < feat.length; i++) {
+      dot += feat[i] * proto.feat[i];
+    }
+    // 28x28ピクセル距離（ガウシアンカーネル）
+    let distSq = 0;
+    for (let i = 0; i < 784; i++) {
+      const diff = norm.gray[i] - proto.gray[i];
+      distSq += diff * diff;
+    }
+    const rbfSim = Math.exp(-distSq / 42.0);
+    const combined = dot * 0.68 + rbfSim * 0.32;
+
+    if (combined > classScores[proto.digit]) {
+      classScores[proto.digit] = combined;
+    }
+  });
+
+  // 穴（閉ループ）位相整合性による確信度ブースト（細い線描画により精密に機能）
+  if (holes.length >= 2) {
+    classScores['8'] += 0.16;
+  } else if (holes.length === 1) {
+    const hole = holes[0];
+    if (hole.height > 12 && hole.cy >= 9 && hole.cy <= 19) {
+      classScores['0'] += 0.16;
+    } else if (hole.cy < 14) {
+      // 上部に丸い穴がある場合は「9」または「4」（三角閉じ型）
+      classScores['9'] += 0.10;
+      classScores['4'] += 0.08;
+      classScores['5'] -= 0.10;
+      classScores['7'] -= 0.10;
+    } else {
+      // 下部に丸い穴がある場合は「6」
+      classScores['6'] += 0.14;
+      classScores['5'] -= 0.08;
+    }
+  } else {
+    // 穴がない場合は「0」「8」のスコアを下げる
+    classScores['0'] -= 0.14;
+    classScores['8'] -= 0.14;
+  }
+
+  // ソフトマックス変換で確率分布と1位・2位の差（マージン）を計算
+  const entries = Object.entries(classScores).sort((a, b) => b[1] - a[1]);
+  const bestDigit = entries[0][0];
+  const bestScore = entries[0][1];
+  const secondScore = entries[1][1];
+
+  const temp = 14.0;
+  let expSum = 0;
+  entries.forEach(([, sc]) => {
+    expSum += Math.exp((sc - bestScore) * temp);
+  });
+  const prob1 = 1.0 / expSum;
+  const prob2 = Math.exp((secondScore - bestScore) * temp) / expSum;
+
+  return {
+    char: bestDigit,
+    rawSim: bestScore,
+    confidence: prob1,
+    margin: prob1 - prob2
+  };
+}
+
+// =========================================================
+// 7. 【改善4】ゴミ線無視（パームリジェクション）＆部屋別切り抜き判定
+// =========================================================
+function isNoiseOrPalmStroke(pts) {
+  if (!pts || pts.length === 0) return true;
+
+  const layout = getAnswerRoomLayout();
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  let pathLen = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    if (p.x < minX) minX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.x > maxX) maxX = p.x;
+    if (p.y > maxY) maxY = p.y;
+    if (i > 0) {
+      pathLen += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
+    }
+  }
+  const w = maxX - minX;
+  const h = maxY - minY;
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+
+  // 1) 答え枠より大きく外れた場所（上下左右の余白のすみっこ）に一瞬触れた線は無視
+  const k = layout.k;
+  const margin = 45 * k;
+  if (
+    cx < layout.boxLeft - margin ||
+    cx > layout.boxLeft + layout.totalBoxW + margin ||
+    cy < layout.boxTop - margin ||
+    cy > layout.boxTop + layout.totalBoxH + margin
+  ) {
+    return true;
+  }
+
+  // 2) 小数点（「.」が答えに含まれる問題の下部中央付近の点）はノイズ扱いしない
+  const hasDecimal = layout.ansStr.includes('.');
+  if (hasDecimal && w < 26 * k && h < 26 * k && cy > layout.boxTop + layout.totalBoxH * 0.58) {
+    return false;
+  }
+
+  // 3) 手首や小指がついたときの「小さな点（ゴミ）」（大きさ14px未満かつ線の長さ24px未満）は無視
+  if (w < 14 * k && h < 14 * k && pathLen < 24 * k) {
+    return true;
+  }
+
+  // 4) 枠のすみっこ（上下端16px以内）に一瞬触れただけの短い線は無視
+  const nearTopEdge = cy < layout.boxTop + 14 * k;
+  const nearBottomEdge = cy > layout.boxTop + layout.totalBoxH - 14 * k;
+  if ((nearTopEdge || nearBottomEdge) && h < 18 * k && pathLen < 32 * k) {
+    return true;
+  }
+
+  return false;
+}
+
+// 書き終わってから1秒後に呼ばれる判定スケジュール
+function scheduleDelayedRecognition() {
+  if (recognitionTimer) clearTimeout(recognitionTimer);
+
+  const ansStrokes = userStrokes.filter(s => s.isAnswerZone && !isNoiseOrPalmStroke(s.points));
+  if (ansStrokes.length === 0) {
+    recognizedText = '';
+    recognitionStatus = 'idle';
+    updateOcrDisplay();
+    return;
+  }
+
+  recognitionStatus = 'waiting';
+  updateOcrDisplay();
+
+  recognitionTimer = setTimeout(() => {
+    executeRoomByRoomRecognition();
+  }, RECOGNITION_DELAY_MS);
+}
+
+// 線を横の重なりで数字ごとにまとめ、左から順に並べて返す
+function groupStrokesByDigit(strokes) {
+  const items = strokes.map(st => {
+    let minX = Infinity, maxX = -Infinity;
+    st.points.forEach(p => {
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+    });
+    return { pts: st.points, minX, maxX };
+  }).sort((a, b) => a.minX - b.minX);
+
+  const groups = [];
+  items.forEach(it => {
+    const g = groups[groups.length - 1];
+    if (g) {
+      const overlap = Math.min(g.maxX, it.maxX) - Math.max(g.minX, it.minX);
+      const minW = Math.max(1, Math.min(g.maxX - g.minX, it.maxX - it.minX));
+      // 横の重なりが大きい、または一方が他方の横幅の内側に入っている（4の縦棒など）なら同じ数字
+      const inside = (it.minX >= g.minX - 1 && it.maxX <= g.maxX + 1) ||
+                     (g.minX >= it.minX - 1 && g.maxX <= it.maxX + 1);
+      if (overlap > 0.25 * minW || inside) {
+        g.pts.push(it.pts);
+        g.minX = Math.min(g.minX, it.minX);
+        g.maxX = Math.max(g.maxX, it.maxX);
+        return;
+      }
+    }
+    groups.push({ pts: [it.pts], minX: it.minX, maxX: it.maxX });
+  });
+  return groups.map(g => g.pts);
+}
+
+// 【改善3・4】部屋ごとに別々に切り抜いて1文字ずつ判定し、合体・迷い判定を行う
+function executeRoomByRoomRecognition() {
+  try {
+    const layout = getAnswerRoomLayout();
+    const validStrokes = userStrokes.filter(s => s.isAnswerZone && !isNoiseOrPalmStroke(s.points));
+
+    if (validStrokes.length === 0) {
+      if (!isManualOverride) {
+        recognizedText = '';
+        recognitionStatus = 'idle';
+        updateOcrDisplay();
+      }
+      return;
+    }
+
+    // まず、横方向の重なりで線を数字ごとにまとめる（書く位置が多少ずれても読める）
+    let roomBuckets = groupStrokesByDigit(validStrokes);
+
+    // まとまりの数が答えの桁数と合わないときは、従来どおり「部屋の位置」で割り振る
+    if (roomBuckets.length !== layout.charCount) {
+      roomBuckets = Array.from({ length: layout.charCount }, () => []);
+      validStrokes.forEach(s => {
+        let sumX = 0;
+        s.points.forEach(p => { sumX += p.x; });
+        const avgX = sumX / s.points.length;
+
+        let assignedIdx = 0;
+        if (layout.charCount > 1) {
+          const rel = (avgX - layout.boxLeft) / layout.roomW;
+          assignedIdx = Math.max(0, Math.min(layout.charCount - 1, Math.floor(rel)));
+        }
+        roomBuckets[assignedIdx].push(s.points);
+      });
+    }
+
+    // いずれかの部屋が未記入、または判定に迷う場合は書き直しを促す
+    let combinedChars = '';
+    let isUncertain = false;
+
+    for (let i = 0; i < layout.charCount; i++) {
+      const strokesInRoom = roomBuckets[i];
+      if (strokesInRoom.length === 0) {
+        // 2桁問題で片方の部屋しか書いていない場合は判定を保留して書き直し案内
+        isUncertain = true;
+        break;
+      }
+
+      const pred = classifyRoomStrokes(strokesInRoom);
+      // 類似度が極端に低い、または1位と2位の確信度差が小さすぎて迷う場合
+      if (!pred.char || pred.rawSim < 0.62 || (pred.confidence < 0.34 && pred.margin < 0.08)) {
+        isUncertain = true;
+        break;
+      }
+      combinedChars += pred.char;
+    }
+
+    if (!isManualOverride) {
+      if (isUncertain) {
+        recognizedText = '';
+        recognitionStatus = 'uncertain';
+      } else {
+        recognizedText = combinedChars;
+        recognitionStatus = 'ready';
+      }
+      updateOcrDisplay();
+    }
+  } catch (err) {
+    console.error('認識エラー:', err);
+    if (!isManualOverride) {
+      recognizedText = '';
+      recognitionStatus = 'uncertain';
+      updateOcrDisplay();
+    }
+  }
+}
+
+// =========================================================
+// 8. 問題進行・ツール切り替え・キャンバスイベント処理（はみ出し対応）
 // =========================================================
 function changeGrade(grade, btn) {
   selectedGrade = grade;
@@ -1959,10 +1840,14 @@ function startNewSet() {
   loadQuestion();
 }
 
+// 間違えた問題だけをもう一度出題する
 function startReviewSet() {
-  const wrongQuestions = results.filter(r => !r.isCorrect).map(r => r.question);
-  if (wrongQuestions.length === 0) return;
-  questions = wrongQuestions;
+  const wrong = results.filter(r => !r.correct).map(r => r.q);
+  if (wrong.length === 0) {
+    startNewSet();
+    return;
+  }
+  questions = wrong.slice();
   currentIndex = 0;
   results = [];
   document.getElementById('resultScreen').style.display = 'none';
@@ -1971,1403 +1856,451 @@ function startReviewSet() {
 }
 
 function loadQuestion() {
-  isAnswered = false;
-  userStrokes = [];
-  currentStroke = [];
-  undoHistory = [];
-  detectedCharBoxes = [];
-  recognizedText = '';
-  isManualOverride = false;
-  setTool('pen');
-
   const q = questions[currentIndex];
-  const totalCount = questions.length;
+  if (!q) return;
+  syncCanvasSize();
 
-  document.getElementById('progressText').textContent = `だい ${currentIndex + 1} もん / ${totalCount} もん`;
-  document.getElementById('gradeBadge').textContent = selectedGrade === 0 ? `ぜんぶ（${q.grade}ねん）` : `${q.grade}ねんせい`;
+  isAnswered = false;
+  isManualOverride = false;
+  recognizedText = '';
+  recognitionStatus = 'idle';
+  if (recognitionTimer) { clearTimeout(recognitionTimer); recognitionTimer = null; }
+  userStrokes = [];
+  undoHistory = [];
+  currentStroke = [];
+  isDrawing = false;
+  activePointerId = null;
+
+  document.getElementById('progressText').textContent =
+    `だい ${currentIndex + 1} もん / ${questions.length} もん`;
+  document.getElementById('gradeBadge').textContent = `${q.grade}ねんせい`;
   document.getElementById('opLabel').textContent = q.label;
-  document.getElementById('formulaText').innerHTML = `${q.formula} ＝ <span class="formula-blank">？</span>`;
+  document.getElementById('formulaText').innerHTML =
+    `${q.formula} ＝ <span class="formula-blank">？</span>`;
   document.getElementById('hintTip').textContent = q.hint;
 
-  document.getElementById('toolSwitchRow').style.display = 'grid';
-  document.getElementById('drawControls').style.display = 'flex';
-  document.getElementById('checkBtn').style.display = 'block';
   document.getElementById('feedbackBox').style.display = 'none';
+  document.getElementById('checkBtn').style.display = 'block';
+  document.getElementById('topNoticeBanner').style.display = 'none';
   document.getElementById('sideNoticeBanner').style.display = 'none';
-  document.getElementById('nextBtn').textContent = (currentIndex === totalCount - 1) ? 'けっかを みる 🏆' : 'つぎの もんだいへ ➡️';
 
   updateOcrDisplay();
-  redrawCanvas();
+  redraw();
+}
+
+// =========================================================
+// 9. 認識結果の表示・手入力キーパッド
+// =========================================================
+function updateOcrDisplay() {
+  const box = document.getElementById('ocrDisplay');
+  if (!box) return;
+  box.innerHTML = '';
+
+  if (recognizedText) {
+    for (const ch of recognizedText) {
+      const chip = document.createElement('span');
+      chip.className = 'char-chip';
+      chip.textContent = ch;
+      box.appendChild(chip);
+    }
+    return;
+  }
+
+  const span = document.createElement('span');
+  if (recognitionStatus === 'waiting') {
+    span.className = 'ocr-status-waiting';
+    span.textContent = '🔍 よみとり ちゅう…';
+  } else if (recognitionStatus === 'uncertain') {
+    span.className = 'ocr-status-retry';
+    span.textContent = 'よみとれなかったよ。もういちど おおきく ていねいに かいてね';
+  } else {
+    span.className = 'ocr-placeholder';
+    span.textContent = 'したの わくに すうじを かいてね';
+  }
+  box.appendChild(span);
+}
+
+function appendManualChar(ch) {
+  if (isAnswered) return;
+  if (recognitionTimer) { clearTimeout(recognitionTimer); recognitionTimer = null; }
+  // 手書きの読み取り結果が出ている場合は、それをもとに直せるようにする
+  isManualOverride = true;
+  if (recognizedText.length >= 8) return;
+  if (ch === '.' && recognizedText.includes('.')) return;
+  recognizedText += ch;
+  recognitionStatus = 'ready';
+  updateOcrDisplay();
+}
+
+function deleteLastChar() {
+  if (isAnswered) return;
+  if (recognitionTimer) { clearTimeout(recognitionTimer); recognitionTimer = null; }
+  isManualOverride = true;
+  recognizedText = recognizedText.slice(0, -1);
+  recognitionStatus = recognizedText ? 'ready' : 'idle';
+  updateOcrDisplay();
+}
+
+// =========================================================
+// 10. キャンバス描画・ペン／けしごむ・もどる／けす
+// =========================================================
+function setupCanvasResolution() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(LOGICAL_W * dpr);
+  canvas.height = Math.round(LOGICAL_H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function redraw() {
+  ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+  // 筆算メモ側のうすい方眼
+  ctx.strokeStyle = '#eef3f8';
+  ctx.lineWidth = 1;
+  for (let x = 40; x < LOGICAL_W; x += 40) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ANSWER_ZONE_Y); ctx.stroke();
+  }
+  for (let y = 40; y < ANSWER_ZONE_Y; y += 40) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(LOGICAL_W, y); ctx.stroke();
+  }
+
+  // 答えを書く欄の背景
+  ctx.fillStyle = '#f6fbf1';
+  ctx.fillRect(0, ANSWER_ZONE_Y, LOGICAL_W, LOGICAL_H - ANSWER_ZONE_Y);
+  ctx.strokeStyle = '#66bb6a';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([10, 8]);
+  ctx.beginPath(); ctx.moveTo(0, ANSWER_ZONE_Y); ctx.lineTo(LOGICAL_W, ANSWER_ZONE_Y); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 答えの桁数ぶんの「部屋」
+  const layout = getAnswerRoomLayout();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(layout.boxLeft, layout.boxTop, layout.totalBoxW, layout.totalBoxH);
+  ctx.strokeStyle = '#43a047';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(layout.boxLeft, layout.boxTop, layout.totalBoxW, layout.totalBoxH);
+  ctx.strokeStyle = '#a5d6a7';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 6]);
+  for (let i = 1; i < layout.charCount; i++) {
+    const x = layout.boxLeft + i * layout.roomW;
+    ctx.beginPath(); ctx.moveTo(x, layout.boxTop); ctx.lineTo(x, layout.boxTop + layout.totalBoxH); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#81c784';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center';
+  layout.rooms.forEach(r => {
+    ctx.fillText(r.label, (r.x0 + r.x1) / 2, r.y1 - 8);
+  });
+
+  // 描いた線
+  const all = userStrokes.slice();
+  if (currentStroke.length > 0) {
+    all.push({ points: currentStroke, isAnswerZone: false, live: true });
+  }
+  all.forEach(s => {
+    const pts = s.points;
+    if (!pts || pts.length === 0) return;
+    const inAnswer = s.live ? (pts[0].y >= ANSWER_ZONE_Y) : s.isAnswerZone;
+    ctx.strokeStyle = inAnswer ? '#1b1b1b' : '#1a237e';
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.lineWidth = inAnswer ? 7 : 4.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (pts.length === 1) {
+      ctx.beginPath();
+      ctx.arc(pts[0].x, pts[0].y, ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.stroke();
+    }
+  });
+
+  // けしごむの丸
+  if (currentTool === 'eraser' && eraserPos) {
+    ctx.beginPath();
+    ctx.arc(eraserPos.x, eraserPos.y, ERASER_RADIUS, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(236, 64, 122, 0.12)';
+    ctx.fill();
+    ctx.strokeStyle = '#ec407a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
 }
 
 function setTool(tool) {
   currentTool = tool;
   const penBtn = document.getElementById('penToolBtn');
   const eraserBtn = document.getElementById('eraserToolBtn');
-  if (penBtn && eraserBtn) {
-    penBtn.className = 'tool-btn' + (tool === 'pen' ? ' active-pen' : '');
-    eraserBtn.className = 'tool-btn' + (tool === 'eraser' ? ' active-eraser' : '');
-  }
-  if (tool === 'eraser') {
-    canvas.classList.add('eraser-cursor');
-  } else {
-    canvas.classList.remove('eraser-cursor');
-    eraserPos = null;
-  }
-  redrawCanvas();
+  penBtn.className = 'tool-btn' + (tool === 'pen' ? ' active-pen' : '');
+  eraserBtn.className = 'tool-btn' + (tool === 'eraser' ? ' active-eraser' : '');
+  canvas.classList.toggle('eraser-cursor', tool === 'eraser');
+  if (tool !== 'eraser') eraserPos = null;
+  redraw();
 }
 
-function saveUndoSnapshot() {
-  const snapshot = userStrokes.map(s => ({
-    isAnswerZone: s.isAnswerZone,
-    points: s.points.map(p => ({ x: p.x, y: p.y }))
-  }));
-  undoHistory.push(snapshot);
-  if (undoHistory.length > 30) undoHistory.shift();
+function pushUndoSnapshot() {
+  undoHistory.push(JSON.stringify(userStrokes));
+  if (undoHistory.length > 60) undoHistory.shift();
 }
 
+function undoStroke() {
+  if (isAnswered || undoHistory.length === 0) return;
+  userStrokes = JSON.parse(undoHistory.pop());
+  afterStrokesChanged();
+}
+
+function clearCanvas() {
+  if (isAnswered) return;
+  if (userStrokes.length > 0) pushUndoSnapshot();
+  userStrokes = [];
+  isManualOverride = false;
+  afterStrokesChanged();
+}
+
+function clearAnswerZoneOnly() {
+  if (isAnswered) return;
+  if (userStrokes.some(s => s.isAnswerZone)) pushUndoSnapshot();
+  userStrokes = userStrokes.filter(s => !s.isAnswerZone);
+  isManualOverride = false;
+  recognizedText = '';
+  recognitionStatus = 'idle';
+  afterStrokesChanged();
+}
+
+// 線が変わったあとの共通処理（再描画＋読み取りのやり直し）
+function afterStrokesChanged() {
+  redraw();
+  if (isManualOverride) return;
+  scheduleDelayedRecognition();
+}
+
+function toLogicalPoint(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) * (LOGICAL_W / rect.width),
+    y: (e.clientY - rect.top) * (LOGICAL_H / rect.height)
+  };
+}
+
+// けしごむ：円に入った点を取り除き、線を分割する
 function eraseAt(pt) {
-  let erasedAny = false;
-  const nextStrokes = [];
-
+  const r2 = ERASER_RADIUS * ERASER_RADIUS;
+  const next = [];
+  let changed = false;
   userStrokes.forEach(s => {
-    const remaining = s.points.filter(p => Math.hypot(p.x - pt.x, p.y - pt.y) > ERASER_RADIUS);
-    if (remaining.length !== s.points.length) {
-      erasedAny = true;
+    let seg = [];
+    let hit = false;
+    s.points.forEach(p => {
+      const dx = p.x - pt.x, dy = p.y - pt.y;
+      if (dx * dx + dy * dy <= r2) {
+        hit = true;
+        if (seg.length > 0) { next.push({ points: seg, isAnswerZone: s.isAnswerZone }); seg = []; }
+      } else {
+        seg.push(p);
+      }
+    });
+    if (hit) changed = true;
+    if (seg.length > 0) next.push({ points: seg, isAnswerZone: s.isAnswerZone });
+  });
+  if (changed) userStrokes = next;
+  return changed;
+}
+
+function onPointerDown(e) {
+  if (isAnswered || isDrawing) return;
+  e.preventDefault();
+  ensureAudioCtx();
+  isDrawing = true;
+  activePointerId = e.pointerId;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+
+  if (recognitionTimer) { clearTimeout(recognitionTimer); recognitionTimer = null; }
+  const pt = toLogicalPoint(e);
+  pushUndoSnapshot();
+
+  if (currentTool === 'eraser') {
+    eraserPos = pt;
+    eraseAt(pt);
+  } else {
+    isManualOverride = false;
+    currentStroke = [pt];
+  }
+  redraw();
+}
+
+function onPointerMove(e) {
+  const pt = toLogicalPoint(e);
+  if (currentTool === 'eraser') eraserPos = pt;
+  if (!isDrawing || e.pointerId !== activePointerId) {
+    if (currentTool === 'eraser') redraw();
+    return;
+  }
+  e.preventDefault();
+  if (currentTool === 'eraser') {
+    eraseAt(pt);
+  } else {
+    const last = currentStroke[currentStroke.length - 1];
+    if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) >= 1.5) currentStroke.push(pt);
+  }
+  redraw();
+}
+
+function onPointerUp(e) {
+  if (!isDrawing || e.pointerId !== activePointerId) return;
+  isDrawing = false;
+  activePointerId = null;
+  try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+
+  if (currentTool === 'eraser') {
+    eraserPos = null;
+    // 何も消えていなければ、無駄なやり直し履歴を捨てる
+    if (undoHistory.length > 0 && undoHistory[undoHistory.length - 1] === JSON.stringify(userStrokes)) {
+      undoHistory.pop();
+    } else {
+      isManualOverride = false;
     }
-    if (remaining.length > 0) {
-      nextStrokes.push({
-        isAnswerZone: s.isAnswerZone,
-        points: remaining
-      });
+  } else if (currentStroke.length > 0) {
+    let sumY = 0;
+    currentStroke.forEach(p => { sumY += p.y; });
+    const avgY = sumY / currentStroke.length;
+    userStrokes.push({ points: currentStroke, isAnswerZone: avgY >= ANSWER_ZONE_Y });
+    currentStroke = [];
+  }
+  afterStrokesChanged();
+}
+
+// =========================================================
+// 11. こたえあわせ・つぎのもんだい・けっか画面
+// =========================================================
+function checkAnswer() {
+  if (isAnswered) return;
+  const q = questions[currentIndex];
+  if (!q) return;
+
+  // 書き終わって読み取り待ちのときは、すぐに読み取る
+  if (!isManualOverride && recognitionTimer) {
+    clearTimeout(recognitionTimer);
+    recognitionTimer = null;
+    executeRoomByRoomRecognition();
+  }
+
+  if (!recognizedText) {
+    if (recognitionStatus === 'uncertain') {
+      showSideNotice('よみとれなかったよ。かきなおすか、ボタンで いれてね');
+    } else {
+      showSideNotice('こたえを かいて（または ボタンで いれて）ね');
     }
+    return;
+  }
+
+  const userNum = Number(recognizedText);
+  const correct = recognizedText !== '.' && !Number.isNaN(userNum) &&
+    Math.abs(userNum - Number(q.answer)) < 1e-9;
+
+  isAnswered = true;
+  results.push({ q, userAnswer: recognizedText, correct });
+
+  const box = document.getElementById('feedbackBox');
+  const msg = document.getElementById('feedbackMessage');
+  const ans = document.getElementById('answerDisplay');
+  box.className = 'feedback-box ' + (correct ? 'feedback-ok' : 'feedback-ng');
+  if (correct) {
+    msg.textContent = '💮 せいかい！ すごいね！';
+    ans.textContent = `こたえ：${q.answer}`;
+    playSeCorrect();
+  } else {
+    msg.textContent = '🙂 おしい！ もういちど みなおしてみよう';
+    ans.innerHTML = '';
+    const a = document.createElement('div');
+    a.textContent = `きみの こたえ：${recognizedText}`;
+    const b = document.createElement('div');
+    b.textContent = `せいかい：${q.answer}`;
+    ans.appendChild(a);
+    ans.appendChild(b);
+    playSeWrong();
+  }
+  box.style.display = 'block';
+  document.getElementById('checkBtn').style.display = 'none';
+  document.getElementById('nextBtn').textContent =
+    (currentIndex + 1 >= questions.length) ? 'けっかを みる ➡️' : 'つぎの もんだいへ ➡️';
+}
+
+function nextQuestion() {
+  if (!isAnswered) return;
+  currentIndex++;
+  if (currentIndex >= questions.length) {
+    showResultScreen();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showResultScreen() {
+  const total = results.length;
+  const okCount = results.filter(r => r.correct).length;
+  const allOk = okCount === total;
+
+  document.getElementById('quizScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'block';
+  document.getElementById('hanamaruIcon').textContent = allOk ? '💮' : (okCount >= total / 2 ? '👍' : '🌱');
+  document.getElementById('finalScoreText').textContent = allOk
+    ? `${total}もん ぜんぶ せいかい！ すばらしい！`
+    : `${total}もんちゅう ${okCount}もん せいかい！`;
+
+  const list = document.getElementById('reviewList');
+  list.innerHTML = '';
+  results.forEach((r, i) => {
+    const row = document.createElement('div');
+    row.className = 'review-item';
+    const left = document.createElement('div');
+    const f = document.createElement('span');
+    f.className = 'review-formula';
+    f.textContent = `${i + 1}. ${r.q.formula} ＝ ${r.q.answer}`;
+    left.appendChild(f);
+    const right = document.createElement('div');
+    right.textContent = r.correct ? '⭕' : `❌（きみ：${r.userAnswer}）`;
+    row.appendChild(left);
+    row.appendChild(right);
+    list.appendChild(row);
   });
 
-  if (erasedAny) {
-    userStrokes = nextStrokes;
-    isManualOverride = false;
-    runDigitRecognition();
-  }
+  document.getElementById('retryWrongBtn').style.display = allOk ? 'none' : 'inline-block';
+  if (allOk) playSeClear(); else playSeCorrect();
 }
 
-function setupCanvasEvents() {
-  const getPos = (e) => {
-    const rect = canvas.getBoundingClientRect();
-    return {
-      x: ((e.clientX - rect.left) / rect.width) * LOGICAL_W,
-      y: ((e.clientY - rect.top) / rect.height) * LOGICAL_H
-    };
-  };
-
-  const onPointerDown = (e) => {
-    if (isAnswered) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (isDrawing) return;
-
-    e.preventDefault();
-    isDrawing = true;
-    activePointerId = e.pointerId;
-    try {
-      canvas.setPointerCapture(e.pointerId);
-    } catch (err) {}
-
-    document.getElementById('sideNoticeBanner').style.display = 'none';
-    const pos = getPos(e);
-
-    if (currentTool === 'eraser') {
-      saveUndoSnapshot();
-      eraserPos = pos;
-      eraseAt(pos);
-      redrawCanvas();
-    } else {
-      currentStroke = [pos];
-      redrawCanvas();
-    }
-  };
-
-  const onPointerMove = (e) => {
-    const pos = getPos(e);
-    if (currentTool === 'eraser' && !isDrawing) {
-      eraserPos = pos;
-      redrawCanvas();
-      return;
-    }
-
-    if (!isDrawing || isAnswered || e.pointerId !== activePointerId) return;
-    e.preventDefault();
-
-    if (currentTool === 'eraser') {
-      eraserPos = pos;
-      eraseAt(pos);
-      redrawCanvas();
-    } else {
-      currentStroke.push(pos);
-      redrawCanvas();
-    }
-  };
-
-  const onPointerUp = (e) => {
-    if (!isDrawing || e.pointerId !== activePointerId) return;
-    isDrawing = false;
-    activePointerId = null;
-    try {
-      canvas.releasePointerCapture(e.pointerId);
-    } catch (err) {}
-
-    if (currentTool === 'pen' && currentStroke.length > 0) {
-      saveUndoSnapshot();
-      const isAns = currentStroke[0].y >= ANSWER_ZONE_Y - 15;
-      userStrokes.push({
-        points: currentStroke,
-        isAnswerZone: isAns
-      });
-      currentStroke = [];
-      if (isAns) {
-        isManualOverride = false;
-        runDigitRecognition();
-      }
-    } else {
-      currentStroke = [];
-    }
-    redrawCanvas();
-  };
-
-  const onPointerLeave = () => {
-    if (!isDrawing && currentTool === 'eraser') {
-      eraserPos = null;
-      redrawCanvas();
-    }
-  };
+// =========================================================
+// 12. 起動処理
+// =========================================================
+function initApp() {
+  syncCanvasSize(true);
+  initLearnedDigitModel();
 
   canvas.addEventListener('pointerdown', onPointerDown);
   canvas.addEventListener('pointermove', onPointerMove);
   canvas.addEventListener('pointerup', onPointerUp);
   canvas.addEventListener('pointercancel', onPointerUp);
-  canvas.addEventListener('pointerleave', onPointerLeave);
-}
-
-// =========================================================
-// 6. 高精度手書き数字認識エンジン（48x48高精細グリッド＋位相・運動学解析）
-// =========================================================
-let HIGHRES_TEMPLATES = [];
-
-function getPointsBBox(pts) {
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  pts.forEach(p => {
-    if (p.x < minX) minX = p.x;
-    if (p.y < minY) minY = p.y;
-    if (p.x > maxX) maxX = p.x;
-    if (p.y > maxY) maxY = p.y;
+  canvas.addEventListener('pointerleave', () => {
+    if (!isDrawing && eraserPos) { eraserPos = null; redraw(); }
   });
-  return {
-    minX, minY, maxX, maxY,
-    w: Math.max(maxX - minX, 1),
-    h: Math.max(maxY - minY, 1),
-    cx: (minX + maxX) / 2,
-    cy: (minY + maxY) / 2
-  };
-}
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-function getStrokeStraightness(pts) {
-  if (!pts || pts.length < 2) return 1;
-  const startP = pts[0];
-  const endP = pts[pts.length - 1];
-  const chord = Math.hypot(endP.x - startP.x, endP.y - startP.y);
-  let pathLen = 0;
-  for (let i = 1; i < pts.length; i++) {
-    pathLen += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-  }
-  return pathLen > 0 ? chord / pathLen : 1;
-}
+  // 画面の大きさが変わったとき（回転・ウィンドウ変更）も、キャンバスのゆがみを防ぐ
+  const onResize = () => { if (syncCanvasSize()) redraw(); };
+  window.addEventListener('resize', onResize);
+  if (window.ResizeObserver) new ResizeObserver(onResize).observe(canvas);
 
-function normalizeStrokesGroup(strokes) {
-  const allPts = strokes.flat();
-  const box = getPointsBBox(allPts);
-  const scale = Math.max(box.w, box.h, 12);
-  const offsetX = (scale - box.w) / 2;
-  const offsetY = (scale - box.h) / 2;
-
-  return strokes.map(pts =>
-    pts.map(p => ({
-      x: (p.x - box.minX + offsetX) / scale,
-      y: (p.y - box.minY + offsetY) / scale
-    }))
-  );
-}
-
-function resampleWithDirections(pts, steps = 31) {
-  if (pts.length === 1) {
-    return Array(steps + 1).fill({ x: pts[0].x, y: pts[0].y, dx: 0, dy: 0 });
-  }
-  let totalLen = 0;
-  const dists = [0];
-  for (let i = 1; i < pts.length; i++) {
-    totalLen += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-    dists.push(totalLen);
-  }
-  if (totalLen === 0) {
-    return Array(steps + 1).fill({ x: pts[0].x, y: pts[0].y, dx: 0, dy: 0 });
-  }
-
-  const res = [];
-  for (let s = 0; s <= steps; s++) {
-    const target = (totalLen * s) / steps;
-    let idx = 1;
-    while (idx < dists.length - 1 && dists[idx] < target) idx++;
-    const prevD = dists[idx - 1];
-    const segD = dists[idx] - prevD;
-    const t = segD === 0 ? 0 : (target - prevD) / segD;
-    res.push({
-      x: pts[idx - 1].x + (pts[idx].x - pts[idx - 1].x) * t,
-      y: pts[idx - 1].y + (pts[idx].y - pts[idx - 1].y) * t,
-      dx: 0,
-      dy: 0
-    });
-  }
-
-  for (let i = 0; i < res.length; i++) {
-    const prev = res[Math.max(0, i - 1)];
-    const next = res[Math.min(res.length - 1, i + 1)];
-    const vx = next.x - prev.x;
-    const vy = next.y - prev.y;
-    const len = Math.hypot(vx, vy) || 1;
-    res[i].dx = vx / len;
-    res[i].dy = vy / len;
-  }
-  return res;
-}
-
-// 48x48 高精細ソフト距離場グリッドの生成
-function buildSoftGrid48(normStrokes) {
-  const N = 48;
-  const grid = new Float32Array(N * N);
-  const bin = new Uint8Array(N * N);
-
-  normStrokes.forEach(stroke => {
-    for (let i = 0; i < stroke.length; i++) {
-      const p1 = stroke[i];
-      const p2 = stroke[Math.min(stroke.length - 1, i + 1)];
-      const segSteps = 8;
-      for (let k = 0; k <= segSteps; k++) {
-        const px = p1.x + (p2.x - p1.x) * (k / segSteps);
-        const py = p1.y + (p2.y - p1.y) * (k / segSteps);
-        const gx = Math.min(N - 2, Math.max(1, Math.round(px * (N - 6) + 3)));
-        const gy = Math.min(N - 2, Math.max(1, Math.round(py * (N - 6) + 3)));
-
-        for (let dy = -3; dy <= 3; dy++) {
-          for (let dx = -3; dx <= 3; dx++) {
-            const nx = gx + dx;
-            const ny = gy + dy;
-            if (nx >= 0 && nx < N && ny >= 0 && ny < N) {
-              const d2 = dx * dx + dy * dy;
-              const val = Math.exp(-d2 / 3.2);
-              const idx = ny * N + nx;
-              if (val > grid[idx]) grid[idx] = val;
-              if (d2 <= 2) bin[idx] = 1;
-            }
-          }
-        }
-      }
-    }
-  });
-
-  return { softGrid: grid, binGrid: bin, size: N };
-}
-
-// 指定した正規化矩形領域内のインク占有率を計算
-function calcRegionInkDensity(binGrid, N, x0, y0, x1, y1) {
-  const c0 = Math.max(0, Math.floor(x0 * (N - 6) + 3));
-  const c1 = Math.min(N - 1, Math.ceil(x1 * (N - 6) + 3));
-  const r0 = Math.max(0, Math.floor(y0 * (N - 6) + 3));
-  const r1 = Math.min(N - 1, Math.ceil(y1 * (N - 6) + 3));
-  let filled = 0;
-  let total = 0;
-  for (let r = r0; r <= r1; r++) {
-    for (let c = c0; c <= c1; c++) {
-      total++;
-      if (binGrid[r * N + c] === 1) filled++;
-    }
-  }
-  return total > 0 ? filled / total : 0;
-}
-
-// 48x48 グリッドから閉ループ（穴）・行プロファイル・領域密度を解析
-function analyzeHighResGrid(normStrokes) {
-  const N = 48;
-  const { softGrid, binGrid } = buildSoftGrid48(normStrokes);
-
-  const rowMinX = new Float32Array(N).fill(1);
-  const rowMaxX = new Float32Array(N).fill(0);
-  const rowCount = new Uint8Array(N);
-  const rowSegments = new Uint8Array(N);
-
-  for (let r = 0; r < N; r++) {
-    let inSeg = false;
-    let segs = 0;
-    let cnt = 0;
-    for (let c = 0; c < N; c++) {
-      const v = binGrid[r * N + c];
-      if (v === 1) {
-        cnt++;
-        const nx = (c - 3) / (N - 6);
-        if (nx < rowMinX[r]) rowMinX[r] = Math.max(0, nx);
-        if (nx > rowMaxX[r]) rowMaxX[r] = Math.min(1, nx);
-        if (!inSeg) {
-          inSeg = true;
-          segs++;
-        }
-      } else {
-        inSeg = false;
-      }
-    }
-    rowCount[r] = cnt;
-    rowSegments[r] = segs;
-  }
-
-  // 外周からのフラッドフィルで閉ループ（穴）を検出
-  const detectHoles = (srcBin) => {
-    const visited = new Uint8Array(N * N);
-    const queue = [];
-    for (let i = 0; i < N; i++) {
-      if (srcBin[i] === 0) { visited[i] = 1; queue.push(i); }
-      if (srcBin[(N - 1) * N + i] === 0) { visited[(N - 1) * N + i] = 1; queue.push((N - 1) * N + i); }
-      if (srcBin[i * N] === 0) { visited[i * N] = 1; queue.push(i * N); }
-      if (srcBin[i * N + (N - 1)] === 0) { visited[i * N + (N - 1)] = 1; queue.push(i * N + (N - 1)); }
-    }
-    let head = 0;
-    while (head < queue.length) {
-      const cur = queue[head++];
-      const r = Math.floor(cur / N);
-      const c = cur % N;
-      const neighbors = [
-        r > 0 ? cur - N : -1,
-        r < N - 1 ? cur + N : -1,
-        c > 0 ? cur - 1 : -1,
-        c < N - 1 ? cur + 1 : -1
-      ];
-      for (let k = 0; k < 4; k++) {
-        const nb = neighbors[k];
-        if (nb >= 0 && !visited[nb] && srcBin[nb] === 0) {
-          visited[nb] = 1;
-          queue.push(nb);
-        }
-      }
-    }
-
-    const holes = [];
-    for (let r = 1; r < N - 1; r++) {
-      for (let c = 1; c < N - 1; c++) {
-        const idx = r * N + c;
-        if (srcBin[idx] === 0 && !visited[idx]) {
-          const comp = [idx];
-          visited[idx] = 1;
-          let hHead = 0;
-          let minR = r, maxR = r, minC = c, maxC = c;
-          while (hHead < comp.length) {
-            const p = comp[hHead++];
-            const pr = Math.floor(p / N);
-            const pc = p % N;
-            if (pr < minR) minR = pr;
-            if (pr > maxR) maxR = pr;
-            if (pc < minC) minC = pc;
-            if (pc > maxC) maxC = pc;
-            const nbs = [p - N, p + N, p - 1, p + 1];
-            for (let k = 0; k < 4; k++) {
-              const nb = nbs[k];
-              if (nb >= 0 && nb < N * N && !visited[nb] && srcBin[nb] === 0) {
-                visited[nb] = 1;
-                comp.push(nb);
-              }
-            }
-          }
-          if (comp.length >= 14) {
-            holes.push({
-              area: comp.length,
-              cy: ((minR + maxR) / 2 - 3) / (N - 6),
-              cx: ((minC + maxC) / 2 - 3) / (N - 6),
-              minY: (minR - 3) / (N - 6),
-              maxY: (maxR - 3) / (N - 6),
-              normH: (maxR - minR) / (N - 6)
-            });
-          }
-        }
-      }
-    }
-    return holes;
-  };
-
-  const holes = detectHoles(binGrid);
-
-  // わずかに閉じかけた丸用の膨張グリッドでも確認
-  const dilated = new Uint8Array(N * N);
-  for (let r = 1; r < N - 1; r++) {
-    for (let c = 1; c < N - 1; c++) {
-      if (binGrid[r * N + c] === 1) {
-        dilated[r * N + c] = 1;
-        dilated[(r - 1) * N + c] = 1;
-        dilated[(r + 1) * N + c] = 1;
-        dilated[r * N + (c - 1)] = 1;
-        dilated[r * N + (c + 1)] = 1;
-      }
-    }
-  }
-  const nearHoles = holes.length === 0 ? detectHoles(dilated) : holes;
-
-  // 中段の横棒スパン＆縦足より右への突き出し量を計測（4と9の決定的な違い）
-  let midMaxSpan = 0;
-  let midCrossbarRight = 0;
-  for (let r = 20; r <= 35; r++) {
-    if (rowCount[r] > 0) {
-      const span = rowMaxX[r] - rowMinX[r];
-      if (span > midMaxSpan) {
-        midMaxSpan = span;
-        midCrossbarRight = rowMaxX[r];
-      }
-    }
-  }
-  let stemRightSum = 0;
-  let stemRightCnt = 0;
-  for (let r = 36; r <= 44; r++) {
-    if (rowCount[r] > 0 && rowSegments[r] === 1) {
-      stemRightSum += rowMaxX[r];
-      stemRightCnt++;
-    }
-  }
-  const avgStemRight = stemRightCnt > 0 ? stemRightSum / stemRightCnt : midCrossbarRight;
-  const midCrossbarRightOverhang = midCrossbarRight - avgStemRight;
-
-  // 中段〜下段の単線度
-  let midLowActiveRows = 0;
-  let midLowSingleSegRows = 0;
-  let midLowMaxRowSpan = 0;
-  for (let r = 15; r <= 42; r++) {
-    if (rowCount[r] > 0) {
-      midLowActiveRows++;
-      if (rowSegments[r] === 1) midLowSingleSegRows++;
-      const sp = rowMaxX[r] - rowMinX[r];
-      if (sp > midLowMaxRowSpan) midLowMaxRowSpan = sp;
-    }
-  }
-
-  // 上半分の2重壁行数（9の上部ループや0の判定用）
-  let upperDoubleWallRows = 0;
-  for (let r = 7; r <= 23; r++) {
-    if (rowSegments[r] >= 2 && (rowMaxX[r] - rowMinX[r]) > 0.34) {
-      upperDoubleWallRows++;
-    }
-  }
-
-  // 右肩（上の横棒より下の y: 0.22..0.42, x: 0.62..0.95）のインク密度（5は空洞、9や7は線が通る）
-  const rightShoulderDensity = calcRegionInkDensity(binGrid, N, 0.62, 0.22, 0.95, 0.42);
-  // 中段右側のインク密度（y: 0.32..0.52, x: 0.62..0.95）
-  const midRightDensity = calcRegionInkDensity(binGrid, N, 0.62, 0.32, 0.95, 0.52);
-  // 上端ドーム（y: 0.02..0.14, x: 0.25..0.75）のインク密度（9や0や3や2は丸みがある、4の尖り頂点は狭い）
-  const topDomeDensity = calcRegionInkDensity(binGrid, N, 0.25, 0.02, 0.75, 0.14);
-
-  return {
-    softGrid,
-    rowMinX,
-    rowMaxX,
-    rowCount,
-    rowSegments,
-    holes,
-    nearHoles,
-    midMaxSpan,
-    midCrossbarRightOverhang,
-    midLowActiveRows,
-    midLowSingleSegRows,
-    midLowMaxRowSpan,
-    upperDoubleWallRows,
-    rightShoulderDensity,
-    midRightDensity,
-    topDomeDensity
-  };
-}
-
-function calcOrderedGroupDistance(userNormStrokes, tplNormStrokes) {
-  const uFlat = userNormStrokes.flat();
-  const tFlat = tplNormStrokes.flat();
-  const uRes = resampleWithDirections(uFlat, 31);
-  const tRes = resampleWithDirections(tFlat, 31);
-
-  let total = 0;
-  for (let i = 0; i < uRes.length; i++) {
-    const posDist = Math.hypot(uRes[i].x - tRes[i].x, uRes[i].y - tRes[i].y);
-    const dirDot = uRes[i].dx * tRes[i].dx + uRes[i].dy * tRes[i].dy;
-    const dirPenalty = (1 - dirDot) * 0.14;
-    total += posDist + dirPenalty;
-  }
-  return Math.min(1.5, total / uRes.length);
-}
-
-function calcGridCosineSimilarity(g1, g2) {
-  let dot = 0, n1 = 0, n2 = 0;
-  for (let i = 0; i < g1.length; i++) {
-    dot += g1[i] * g2[i];
-    n1 += g1[i] * g1[i];
-    n2 += g2[i] * g2[i];
-  }
-  const denom = Math.sqrt(n1) * Math.sqrt(n2);
-  return denom === 0 ? 0 : dot / denom;
-}
-
-function initHighResTemplates() {
-  const rawDefinitions = [
-    // 0（縦長・丸型）
-    { digit: '0', strokes: [[{x:0.5,y:0.05},{x:0.2,y:0.25},{x:0.15,y:0.55},{x:0.25,y:0.88},{x:0.5,y:0.95},{x:0.78,y:0.85},{x:0.85,y:0.5},{x:0.78,y:0.2},{x:0.5,y:0.05}]] },
-    { digit: '0', strokes: [[{x:0.5,y:0.06},{x:0.14,y:0.32},{x:0.14,y:0.68},{x:0.5,y:0.94},{x:0.86,y:0.68},{x:0.86,y:0.32},{x:0.5,y:0.06}]] },
-    // 1
-    { digit: '1', strokes: [[{x:0.5,y:0.05},{x:0.5,y:0.95}]] },
-    // 2（標準・丸み型・直線底型）
-    { digit: '2', strokes: [[{x:0.22,y:0.25},{x:0.45,y:0.06},{x:0.75,y:0.15},{x:0.78,y:0.42},{x:0.48,y:0.68},{x:0.18,y:0.92},{x:0.85,y:0.92}]] },
-    { digit: '2', strokes: [[{x:0.20,y:0.28},{x:0.48,y:0.08},{x:0.74,y:0.20},{x:0.72,y:0.48},{x:0.40,y:0.74},{x:0.22,y:0.92},{x:0.84,y:0.90}]] },
-    { digit: '2', strokes: [[{x:0.24,y:0.20},{x:0.52,y:0.06},{x:0.78,y:0.24},{x:0.65,y:0.52},{x:0.20,y:0.92},{x:0.86,y:0.92}]] },
-    // 3（標準2段・上小さめ下大きめ・丸み深い型）
-    { digit: '3', strokes: [[{x:0.24,y:0.16},{x:0.52,y:0.06},{x:0.76,y:0.22},{x:0.68,y:0.42},{x:0.44,y:0.48},{x:0.74,y:0.58},{x:0.8,y:0.8},{x:0.52,y:0.94},{x:0.22,y:0.84}]] },
-    { digit: '3', strokes: [[{x:0.28,y:0.14},{x:0.54,y:0.06},{x:0.72,y:0.20},{x:0.62,y:0.38},{x:0.42,y:0.44},{x:0.76,y:0.56},{x:0.84,y:0.78},{x:0.54,y:0.94},{x:0.20,y:0.84}]] },
-    { digit: '3', strokes: [[{x:0.22,y:0.18},{x:0.50,y:0.06},{x:0.78,y:0.24},{x:0.64,y:0.46},{x:0.36,y:0.50},{x:0.76,y:0.60},{x:0.80,y:0.82},{x:0.50,y:0.94},{x:0.22,y:0.82}]] },
-    // 4（2画三角形型 / 2画オープン型 / 1画三角形型 / 1画オープン型）
-    { digit: '4', strokes: [[{x:0.62,y:0.06},{x:0.16,y:0.64},{x:0.86,y:0.64}],[{x:0.62,y:0.06},{x:0.62,y:0.95}]] },
-    { digit: '4', strokes: [[{x:0.32,y:0.08},{x:0.18,y:0.62},{x:0.86,y:0.62}],[{x:0.64,y:0.14},{x:0.64,y:0.95}]] },
-    { digit: '4', strokes: [[{x:0.60,y:0.06},{x:0.16,y:0.64},{x:0.86,y:0.64},{x:0.62,y:0.36},{x:0.62,y:0.95}]] },
-    { digit: '4', strokes: [[{x:0.34,y:0.08},{x:0.18,y:0.62},{x:0.86,y:0.62},{x:0.64,y:0.26},{x:0.64,y:0.95}]] },
-    // 5（1画右上から / 1画角張り / 2画縦先 / 2画横先）
-    { digit: '5', strokes: [[{x:0.78,y:0.08},{x:0.26,y:0.08},{x:0.22,y:0.44},{x:0.56,y:0.42},{x:0.82,y:0.6},{x:0.76,y:0.85},{x:0.48,y:0.94},{x:0.22,y:0.84}]] },
-    { digit: '5', strokes: [[{x:0.76,y:0.08},{x:0.24,y:0.10},{x:0.24,y:0.48},{x:0.62,y:0.46},{x:0.82,y:0.66},{x:0.72,y:0.88},{x:0.44,y:0.94},{x:0.22,y:0.82}]] },
-    { digit: '5', strokes: [[{x:0.26,y:0.08},{x:0.22,y:0.44},{x:0.56,y:0.42},{x:0.82,y:0.6},{x:0.76,y:0.85},{x:0.48,y:0.94},{x:0.22,y:0.84}],[{x:0.26,y:0.08},{x:0.8,y:0.08}]] },
-    { digit: '5', strokes: [[{x:0.26,y:0.08},{x:0.8,y:0.08}],[{x:0.26,y:0.08},{x:0.22,y:0.44},{x:0.56,y:0.42},{x:0.82,y:0.6},{x:0.76,y:0.85},{x:0.48,y:0.94},{x:0.22,y:0.84}]] },
-    // 6
-    { digit: '6', strokes: [[{x:0.66,y:0.08},{x:0.34,y:0.28},{x:0.18,y:0.62},{x:0.28,y:0.9},{x:0.62,y:0.94},{x:0.82,y:0.74},{x:0.68,y:0.52},{x:0.36,y:0.54},{x:0.22,y:0.72}]] },
-    { digit: '6', strokes: [[{x:0.60,y:0.06},{x:0.28,y:0.34},{x:0.20,y:0.68},{x:0.36,y:0.94},{x:0.68,y:0.92},{x:0.80,y:0.70},{x:0.60,y:0.52},{x:0.30,y:0.58}]] },
-    // 7（全8バリエーション：標準斜め / 強斜め / 垂直寄り / 1画カギ付き / 2画教科書体 / 2画逆順教科書体 / 2画分離 / 2画中横棒付き）
-    { digit: '7', strokes: [[{x:0.18,y:0.08},{x:0.84,y:0.08},{x:0.56,y:0.52},{x:0.38,y:0.95}]] },
-    { digit: '7', strokes: [[{x:0.16,y:0.08},{x:0.86,y:0.08},{x:0.50,y:0.52},{x:0.26,y:0.95}]] },
-    { digit: '7', strokes: [[{x:0.20,y:0.08},{x:0.82,y:0.08},{x:0.66,y:0.52},{x:0.54,y:0.95}]] },
-    { digit: '7', strokes: [[{x:0.18,y:0.26},{x:0.18,y:0.08},{x:0.84,y:0.08},{x:0.56,y:0.52},{x:0.38,y:0.95}]] },
-    { digit: '7', strokes: [[{x:0.20,y:0.08},{x:0.20,y:0.30}],[{x:0.20,y:0.08},{x:0.84,y:0.08},{x:0.56,y:0.52},{x:0.38,y:0.95}]] },
-    { digit: '7', strokes: [[{x:0.20,y:0.08},{x:0.84,y:0.08},{x:0.56,y:0.52},{x:0.38,y:0.95}],[{x:0.20,y:0.08},{x:0.20,y:0.30}]] },
-    { digit: '7', strokes: [[{x:0.18,y:0.08},{x:0.84,y:0.08}],[{x:0.84,y:0.08},{x:0.56,y:0.52},{x:0.38,y:0.95}]] },
-    { digit: '7', strokes: [[{x:0.18,y:0.08},{x:0.84,y:0.08},{x:0.42,y:0.95}],[{x:0.36,y:0.50},{x:0.74,y:0.50}]] },
-    // 8
-    { digit: '8', strokes: [[{x:0.5,y:0.48},{x:0.26,y:0.32},{x:0.3,y:0.1},{x:0.54,y:0.06},{x:0.74,y:0.22},{x:0.5,y:0.48},{x:0.22,y:0.68},{x:0.28,y:0.9},{x:0.54,y:0.94},{x:0.78,y:0.78},{x:0.5,y:0.48}]] },
-    // 9（1画標準 / 1画丸大きめ / 2画）
-    { digit: '9', strokes: [[{x:0.76,y:0.32},{x:0.58,y:0.08},{x:0.3,y:0.12},{x:0.22,y:0.34},{x:0.42,y:0.5},{x:0.74,y:0.38},{x:0.68,y:0.68},{x:0.58,y:0.95}]] },
-    { digit: '9', strokes: [[{x:0.74,y:0.28},{x:0.52,y:0.06},{x:0.24,y:0.14},{x:0.20,y:0.40},{x:0.44,y:0.54},{x:0.76,y:0.36},{x:0.72,y:0.68},{x:0.64,y:0.95}]] },
-    { digit: '9', strokes: [[{x:0.76,y:0.28},{x:0.54,y:0.08},{x:0.28,y:0.14},{x:0.24,y:0.38},{x:0.48,y:0.48},{x:0.74,y:0.32}],[{x:0.76,y:0.16},{x:0.62,y:0.95}]] }
-  ];
-
-  HIGHRES_TEMPLATES = rawDefinitions.map(t => {
-    const normStrokes = normalizeStrokesGroup(t.strokes);
-    const { softGrid } = buildSoftGrid48(normStrokes);
-    return {
-      digit: t.digit,
-      strokeCount: t.strokes.length,
-      normStrokes,
-      softGrid
-    };
-  });
-}
-
-// 1画ストロークから「3」特有のX座標2段右バウンス（右ピーク→中央左バレー→右ピーク）を検出
-function detectDoubleRightBounce3(s) {
-  let upperPeakX = 0;
-  let upperPeakIdx = -1;
-  for (let i = 0; i < s.length; i++) {
-    if (s[i].y <= 0.48 && s[i].x > upperPeakX) {
-      upperPeakX = s[i].x;
-      upperPeakIdx = i;
-    }
-  }
-  if (upperPeakIdx < 1 || upperPeakX < 0.60) return false;
-
-  let midValleyX = 1;
-  let midValleyIdx = -1;
-  for (let i = upperPeakIdx + 1; i < s.length; i++) {
-    if (s[i].y <= 0.72 && s[i].x < midValleyX) {
-      midValleyX = s[i].x;
-      midValleyIdx = i;
-    }
-  }
-  if (midValleyIdx <= upperPeakIdx || (upperPeakX - midValleyX) < 0.15) return false;
-
-  let lowerPeakX = 0;
-  for (let i = midValleyIdx + 1; i < s.length; i++) {
-    if (s[i].y >= 0.50 && s[i].x > lowerPeakX) {
-      lowerPeakX = s[i].x;
-    }
-  }
-  return lowerPeakX > 0.60 && (lowerPeakX - midValleyX) >= 0.16;
-}
-
-// 「7の直線的な斜め脚」と「5の丸く張り出すお腹」を幾何学的に分離する解析関数
-function analyzeLowerStemVsBelly(pts) {
-  if (!pts || pts.length < 4) {
-    return { stemStraightness: 1, hasRightBellyBulge: false, isMonotonicLeftOrVertical: true };
-  }
-
-  // 右上角（屋根の右端）を検出して、そこから下端までの「脚（Stem）」区間を抽出
-  let cornerIdx = 0;
-  let bestCornerScore = -Infinity;
-  const searchLimit = Math.floor(pts.length * 0.65);
-  for (let i = 0; i <= searchLimit; i++) {
-    // 右上にあるほど高スコア（xが大きく、yが小さい）
-    const cScore = pts[i].x - pts[i].y * 0.85;
-    if (cScore > bestCornerScore && pts[i].y <= 0.38) {
-      bestCornerScore = cScore;
-      cornerIdx = i;
-    }
-  }
-
-  const stemPts = pts.slice(cornerIdx);
-  if (stemPts.length < 3) {
-    return { stemStraightness: 1, hasRightBellyBulge: false, isMonotonicLeftOrVertical: true };
-  }
-
-  const stemStraightness = getStrokeStraightness(stemPts);
-
-  // 中段（y: 0.35..0.52）のX座標と、下半分（y: 0.54..0.88）の最大X座標を比較
-  // 「5」はお腹が中段から右下へ大きく膨らむため、下半分の方が右へ飛び出す
-  const waistPts = stemPts.filter(p => p.y >= 0.32 && p.y <= 0.52);
-  const bellyPts = stemPts.filter(p => p.y >= 0.54 && p.y <= 0.88);
-  const waistMaxX = waistPts.length ? Math.max(...waistPts.map(p => p.x)) : stemPts[0].x;
-  const bellyMaxX = bellyPts.length ? Math.max(...bellyPts.map(p => p.x)) : waistMaxX;
-  const hasRightBellyBulge = (bellyMaxX - waistMaxX) > 0.09;
-
-  // 脚全体を通して右へ大きくUターンしていないか（単調に左または真っ直ぐ降りているか）
-  let maxRightRebound = 0;
-  let runningMinX = stemPts[0].x;
-  for (let i = 1; i < stemPts.length; i++) {
-    if (stemPts[i].x < runningMinX) runningMinX = stemPts[i].x;
-    const rebound = stemPts[i].x - runningMinX;
-    if (rebound > maxRightRebound) maxRightRebound = rebound;
-  }
-  const isMonotonicLeftOrVertical = maxRightRebound < 0.14;
-
-  return { stemStraightness, hasRightBellyBulge, isMonotonicLeftOrVertical };
-}
-
-function recognizeSingleGlyph(strokes) {
-  const allPts = strokes.flat();
-  const box = getPointsBBox(allPts);
-  const strokeCount = strokes.length;
-
-  // ステップ1: 「1」の直進率による優先判定
-  if (strokeCount === 1 && allPts.length >= 2) {
-    const startP = allPts[0];
-    const endP = allPts[allPts.length - 1];
-    const straightness = getStrokeStraightness(allPts);
-    if (box.h > box.w * 1.85 && straightness > 0.88 && endP.y > startP.y) {
-      return '1';
-    }
-  }
-
-  // ステップ2: 正規化と48x48グリッド解析
-  const normStrokes = normalizeStrokesGroup(strokes).map(s => resampleWithDirections(s, 31));
-  const topo = analyzeHighResGrid(normStrokes);
-
-  const geoBonus = { '0':0, '1':0, '2':0, '3':0, '4':0, '5':0, '6':0, '7':0, '8':0, '9':0 };
-
-  // 行プロファイル指標
-  let topRoofSpan = 0;
-  for (let r = 3; r <= 13; r++) {
-    if (topo.rowCount[r] > 0) {
-      const sp = topo.rowMaxX[r] - topo.rowMinX[r];
-      if (sp > topRoofSpan) topRoofSpan = sp;
-    }
-  }
-  let bottomSingleStemRows = 0;
-  for (let r = 34; r <= 44; r++) {
-    if (topo.rowCount[r] > 0) {
-      const sp = topo.rowMaxX[r] - topo.rowMinX[r];
-      if (topo.rowSegments[r] === 1 && sp < 0.36) bottomSingleStemRows++;
-    }
-  }
-  let upperLeftWallRows = 0;
-  let midLeftWallRows = 0;
-  for (let r = 8; r <= 23; r++) {
-    if (topo.rowCount[r] > 0 && topo.rowMinX[r] < 0.36) upperLeftWallRows++;
-  }
-  for (let r = 18; r <= 26; r++) {
-    if (topo.rowCount[r] > 0 && topo.rowMinX[r] < 0.36) midLeftWallRows++;
-  }
-  let lowerLeftWallRows = 0;
-  let lowerRightBulgeRows = 0;
-  for (let r = 25; r <= 42; r++) {
-    if (topo.rowCount[r] > 0) {
-      if (topo.rowMinX[r] < 0.34) lowerLeftWallRows++;
-      if (topo.rowMaxX[r] > 0.66) lowerRightBulgeRows++;
-    }
-  }
-
-  // ステップ2.5: 2画文字の精密構造分解（4・5・7・9 を役割ごとに完全分離）
-  if (strokeCount === 2) {
-    const b0 = getPointsBBox(normStrokes[0]);
-    const b1 = getPointsBBox(normStrokes[1]);
-    const st0 = getStrokeStraightness(normStrokes[0]);
-    const st1 = getStrokeStraightness(normStrokes[1]);
-
-    // 2画の7（教科書体の標準書き順＆逆順：一方が左上の短い縦〜斜め棒、もう一方が上の屋根＋下端までの直線的な脚）
-    const isLeftTick0 = b0.cx < 0.48 && b0.minY < 0.28 && b0.maxY < 0.56 && b0.w < 0.34 && st0 > 0.72;
-    const isRoofStem1 = b1.minY < 0.26 && b1.h > 0.60 && b1.w > 0.34 && topRoofSpan >= 0.34;
-    const isLeftTick1 = b1.cx < 0.48 && b1.minY < 0.28 && b1.maxY < 0.56 && b1.w < 0.34 && st1 > 0.72;
-    const isRoofStem0 = b0.minY < 0.26 && b0.h > 0.60 && b0.w > 0.34 && topRoofSpan >= 0.34;
-
-    // どちらかが上端付近の横棒（屋根）で、もう一方が下まで降りる縦画であるケース（2画の5 vs 2画の7）
-    const isTopBar0 = b0.w > b0.h * 0.95 && b0.cy < 0.38 && b0.maxY < 0.48 && b1.h > 0.58;
-    const isTopBar1 = b1.w > b1.h * 0.95 && b1.cy < 0.38 && b1.maxY < 0.48 && b0.h > 0.58;
-
-    if ((isLeftTick0 && isRoofStem1) || (isLeftTick1 && isRoofStem0)) {
-      const mainStroke = isRoofStem1 ? normStrokes[1] : normStrokes[0];
-      const stemInfo = analyzeLowerStemVsBelly(mainStroke);
-      if (stemInfo.isMonotonicLeftOrVertical && !stemInfo.hasRightBellyBulge) {
-        geoBonus['7'] += 0.96;
-        geoBonus['5'] -= 0.95;
-        geoBonus['9'] -= 0.95;
-        geoBonus['4'] -= 0.88;
-        geoBonus['1'] -= 0.85;
-      }
-    } else if (isTopBar0 || isTopBar1) {
-      const vertStroke = isTopBar0 ? normStrokes[1] : normStrokes[0];
-      const vertBox = isTopBar0 ? b1 : b0;
-      const vertStraight = isTopBar0 ? st1 : st0;
-      const lowerPts = vertStroke.filter(p => p.y >= 0.42 && p.y <= 0.92);
-      const lowMaxX = lowerPts.length ? Math.max(...lowerPts.map(p => p.x)) : 0;
-      const vEnd = vertStroke[vertStroke.length - 1];
-      const vStemInfo = analyzeLowerStemVsBelly(vertStroke);
-
-      // 2画の5の特徴：縦画に右へ張り出すお腹＋左戻りがある（直進率が低い、またはお腹の膨らみがある）
-      const isCurvedBelly5 = (vStemInfo.hasRightBellyBulge || !vStemInfo.isMonotonicLeftOrVertical) ||
-                             (vertStraight < 0.82 && lowMaxX > 0.62 && vEnd.x < lowMaxX - 0.12 && topo.rightShoulderDensity < 0.12);
-
-      if (isCurvedBelly5) {
-        geoBonus['5'] += 0.88;
-        geoBonus['7'] -= 0.85;
-        geoBonus['4'] -= 0.78;
-        geoBonus['9'] -= 0.82;
-      } else if (vertBox.h > 0.58 && vertStraight >= 0.80) {
-        // 2画の7（1画目または2画目が上の屋根、もう一方が直線的な斜め縦棒）
-        geoBonus['7'] += 0.90;
-        geoBonus['5'] -= 0.88;
-        geoBonus['4'] -= 0.82;
-        geoBonus['9'] -= 0.82;
-      }
-    }
-    // 2画の7（1画目が屋根＋下端まで降りる斜め棒、2画目が中段の短い横棒）
-    else if ((b0.h > 0.68 && b1.w > 0.18 && b1.w < 0.68 && b1.cy > 0.30 && b1.cy < 0.70 && b1.maxY < 0.74) ||
-             (b1.h > 0.68 && b0.w > 0.18 && b0.w < 0.68 && b0.cy > 0.30 && b0.cy < 0.70 && b0.maxY < 0.74)) {
-      geoBonus['7'] += 0.88;
-      geoBonus['5'] -= 0.82;
-      geoBonus['4'] -= 0.78;
-      geoBonus['9'] -= 0.78;
-    }
-    // 2画の9（1画目が横幅と丸みのある上半分ループ、2画目が右寄りの長い縦棒）
-    else if (b0.cy < 0.44 && b0.maxY < 0.64 && b0.w >= 0.28 && st0 < 0.76 && b1.h > 0.62 && b1.cx > 0.40 && b0.maxX <= b1.maxX + 0.10) {
-      geoBonus['9'] += 0.85;
-      geoBonus['4'] -= 0.80;
-      geoBonus['7'] -= 0.75;
-      geoBonus['5'] -= 0.78;
-    }
-    // 2画の4（一方が中段まで降りる斜め線＋横棒、もう一方が上から下まで貫く縦棒）
-    else {
-      const horiz4 = (b0.maxY >= 0.46 && b0.maxY <= 0.84 && b0.w > 0.40 && b1.h > 0.62) ? b0 :
-                     ((b1.maxY >= 0.46 && b1.maxY <= 0.84 && b1.w > 0.40 && b0.h > 0.62) ? b1 : null);
-      const vert4 = horiz4 === b0 ? b1 : (horiz4 === b1 ? b0 : null);
-      if (horiz4 && vert4 && horiz4.maxX > vert4.cx + 0.04) {
-        geoBonus['4'] += 0.82;
-        geoBonus['7'] -= 0.78;
-        geoBonus['9'] -= 0.78;
-        geoBonus['5'] -= 0.72;
-        geoBonus['1'] -= 0.65;
-      }
-    }
-  }
-
-  // 閉じたループ（穴）の解析
-  const activeHoles = topo.holes.length > 0 ? topo.holes : topo.nearHoles;
-
-  if (topo.holes.length >= 2) {
-    geoBonus['8'] += 0.56;
-    geoBonus['2'] -= 0.45;
-    geoBonus['3'] -= 0.45;
-    geoBonus['5'] -= 0.45;
-    geoBonus['7'] -= 0.45;
-    geoBonus['9'] -= 0.42;
-  } else if (activeHoles.length === 1) {
-    const hole = activeHoles[0];
-    if (hole.normH > 0.52 && hole.cy >= 0.36 && hole.cy <= 0.64 && bottomSingleStemRows < 5) {
-      geoBonus['0'] += 0.56;
-      geoBonus['4'] -= 0.45;
-      geoBonus['5'] -= 0.45;
-      geoBonus['6'] -= 0.45;
-      geoBonus['9'] -= 0.45;
-    } else if (bottomSingleStemRows >= 4 && topo.midCrossbarRightOverhang >= 0.06 && topo.topDomeDensity < 0.18) {
-      geoBonus['4'] += 0.72;
-      geoBonus['9'] -= 0.72;
-      geoBonus['0'] -= 0.52;
-      geoBonus['6'] -= 0.48;
-      geoBonus['7'] -= 0.65;
-    } else if (hole.cy <= 0.52 && hole.minY < 0.28 && topo.midCrossbarRightOverhang < 0.06 && topo.rightShoulderDensity >= 0.07) {
-      geoBonus['9'] += 0.76;
-      geoBonus['4'] -= 0.74;
-      geoBonus['3'] -= 0.52;
-      geoBonus['5'] -= 0.74;
-      geoBonus['7'] -= 0.72;
-    } else if (hole.cy > 0.54) {
-      // 下半分に丸い穴がある場合：右肩が空洞なら5の閉じかけ、左から降りて丸めれば6
-      if (topo.rightShoulderDensity < 0.06 && topRoofSpan >= 0.40) {
-        geoBonus['5'] += 0.64;
-        geoBonus['9'] -= 0.72;
-        geoBonus['6'] -= 0.42;
-      } else {
-        geoBonus['6'] += 0.56;
-        geoBonus['5'] -= 0.48;
-        geoBonus['2'] -= 0.48;
-        geoBonus['9'] -= 0.55;
-      }
-    } else {
-      geoBonus['9'] += 0.62;
-      geoBonus['4'] -= 0.55;
-      geoBonus['7'] -= 0.55;
-      geoBonus['5'] -= 0.55;
-    }
-  }
-
-  // ステップ3: 1画（一筆書き）ストロークの精密運動学＆トポロジー解析
-  if (strokeCount === 1) {
-    const s = normStrokes[0];
-    const startP = s[0];
-    const endP = s[s.length - 1];
-
-    const topPts = s.filter(p => p.y <= 0.24);
-    const lowPts = s.filter(p => p.y >= 0.44 && p.y <= 0.92);
-    const botPts = s.filter(p => p.y >= 0.76);
-
-    const topMaxX = topPts.length ? Math.max(...topPts.map(p => p.x)) : 0;
-    const lowMaxX = lowPts.length ? Math.max(...lowPts.map(p => p.x)) : 0;
-    const botMaxX = botPts.length ? Math.max(...botPts.map(p => p.x)) : 0;
-
-    // 書き始め（先頭22%）の平均進行方向
-    const headEnd = Math.max(2, Math.floor(s.length * 0.22));
-    let headDx = 0, headDy = 0;
-    for (let i = 0; i < headEnd; i++) {
-      headDx += s[i].dx;
-      headDy += s[i].dy;
-    }
-    headDx /= headEnd;
-    headDy /= headEnd;
-
-    // 書き終わり（末尾25%）の平均進行方向
-    const tailStart = Math.floor(s.length * 0.75);
-    let tailDx = 0;
-    for (let i = tailStart; i < s.length; i++) tailDx += s[i].dx;
-    tailDx /= (s.length - tailStart);
-
-    // 【1画の「3」の絶対判定】X座標の2段右バウンス＋左上壁なし
-    const isDoubleBounce3 = detectDoubleRightBounce3(s);
-    if (isDoubleBounce3 && upperLeftWallRows <= 3 && topMaxX > 0.56 && botMaxX > 0.54 && endP.y > 0.68 && tailDx < 0.28 && activeHoles.length === 0) {
-      geoBonus['3'] += 0.80;
-      geoBonus['5'] -= 0.78;
-      geoBonus['7'] -= 0.72;
-      geoBonus['9'] -= 0.68;
-      geoBonus['2'] -= 0.52;
-    }
-
-    // 【1画の「5」の絶対判定（9および斜めの7との厳密分離付き）】
-    const stemInfo1 = analyzeLowerStemVsBelly(s);
-    const headMinY = Math.min(...s.slice(0, Math.max(4, Math.floor(s.length * 0.30))).map(p => p.y));
-    const isFlatRoofRightToLeft5 = (startP.x > 0.42 && startP.y < 0.19 && headMinY >= startP.y - 0.05 && headDx < -0.15 && topo.rightShoulderDensity < 0.08);
-    // 7の真っ直ぐな斜め脚を5のお腹と誤認しないよう、右張り出し・Uターンカーブを必須条件にする
-    const hasTrueBellyCurve5 = (stemInfo1.hasRightBellyBulge || !stemInfo1.isMonotonicLeftOrVertical || stemInfo1.stemStraightness < 0.82) &&
-                               (lowMaxX > 0.62 && endP.x < lowMaxX - 0.11 && endP.y > 0.68);
-    const isLeftWallOpenShoulder5 = (upperLeftWallRows >= 5 && topo.rightShoulderDensity < 0.08 && hasTrueBellyCurve5);
-
-    if ((isFlatRoofRightToLeft5 || isLeftWallOpenShoulder5) && lowerRightBulgeRows >= 4 && !isDoubleBounce3) {
-      geoBonus['5'] += 0.84;
-      geoBonus['9'] -= 0.84;
-      geoBonus['7'] -= 0.82;
-      geoBonus['2'] -= 0.74;
-      geoBonus['4'] -= 0.76;
-      geoBonus['3'] -= 0.68;
-      geoBonus['0'] -= 0.58;
-      geoBonus['8'] -= 0.54;
-    }
-
-    // 【1画の「9」の反時計回り判定（5への誤爆を完全遮断）】
-    const hasUpperLoopSweep9 = (startP.x > 0.46 && headDx < -0.10 && upperLeftWallRows >= 3 && topo.rightShoulderDensity >= 0.07 && bottomSingleStemRows >= 4 && topo.midCrossbarRightOverhang < 0.05);
-    if (hasUpperLoopSweep9 && !isDoubleBounce3) {
-      geoBonus['9'] += 0.82;
-      geoBonus['5'] -= 0.82;
-      geoBonus['4'] -= 0.78;
-      geoBonus['7'] -= 0.75;
-      geoBonus['3'] -= 0.62;
-    }
-
-    // 【1画の「4」vs「9」「7」の厳密分離】
-    let hasMidRightCrossbar = false;
-    for (let i = 1; i < s.length - 1; i++) {
-      if (s[i].y >= 0.42 && s[i].y <= 0.78 && s[i].dx > 0.68 && Math.abs(s[i].dy) < 0.32) {
-        hasMidRightCrossbar = true;
-        break;
-      }
-    }
-    if (headDx < -0.04 && headDy > 0.25 && hasMidRightCrossbar && topo.midCrossbarRightOverhang >= 0.05 && topo.topDomeDensity < 0.18 && bottomSingleStemRows >= 3) {
-      geoBonus['4'] += 0.80;
-      geoBonus['9'] -= 0.80;
-      geoBonus['7'] -= 0.80;
-      geoBonus['5'] -= 0.68;
-    }
-    // 【1画の「7」（通常型・強斜め型・垂直型・1画カギ付き型）の絶対判定】
-    const isSingleLineBody = topo.midLowActiveRows >= 8 &&
-      (topo.midLowSingleSegRows / topo.midLowActiveRows) >= 0.72;
-    const isStraightSevenStem = stemInfo1.stemStraightness >= 0.85 && !stemInfo1.hasRightBellyBulge && stemInfo1.isMonotonicLeftOrVertical;
-    const isStandardSeven = (headDx > 0.12 && topRoofSpan >= 0.32 && upperLeftWallRows <= 4);
-    const isHookedSeven = (startP.x < 0.42 && startP.y < 0.42 && topRoofSpan >= 0.34 && midLeftWallRows <= 2);
-
-    if ((isStandardSeven || isHookedSeven) && isStraightSevenStem && isSingleLineBody && !hasMidRightCrossbar && !hasTrueBellyCurve5 && !isDoubleBounce3 && bottomSingleStemRows >= 2 && activeHoles.length === 0) {
-      geoBonus['7'] += 0.92;
-      geoBonus['5'] -= 0.92;
-      geoBonus['9'] -= 0.88;
-      geoBonus['4'] -= 0.85;
-      geoBonus['3'] -= 0.75;
-      geoBonus['2'] -= 0.65;
-      geoBonus['8'] -= 0.62;
-    }
-
-    // 【1画の「2」の絶対判定】
-    if (headDx > 0.04 && topMaxX > 0.54 && endP.y > 0.78 && endP.x > 0.56 && tailDx > 0.32 && upperLeftWallRows <= 4 && !isDoubleBounce3 && activeHoles.length === 0) {
-      geoBonus['2'] += 0.74;
-      geoBonus['5'] -= 0.72;
-      geoBonus['6'] -= 0.70;
-      geoBonus['7'] -= 0.58;
-      geoBonus['8'] -= 0.54;
-      geoBonus['3'] -= 0.48;
-    }
-
-    // 【1画の「6」の絶対判定】
-    if (headDx < 0.05 && topRoofSpan < 0.44 && lowerLeftWallRows >= 8 && lowerRightBulgeRows >= 6 && endP.y > 0.36 && endP.y < 0.78 && endP.x < 0.66) {
-      geoBonus['6'] += 0.62;
-      geoBonus['2'] -= 0.60;
-      geoBonus['5'] -= 0.52;
-      geoBonus['4'] -= 0.48;
-      geoBonus['9'] -= 0.52;
-    }
-  }
-
-  // 【閉じかけ・2重壁の「9」vs「4」「5」「7」の決定打】
-  if (topo.upperDoubleWallRows >= 3 && midLeftWallRows >= 2 && topo.rightShoulderDensity >= 0.08 && topo.midCrossbarRightOverhang < 0.05 && bottomSingleStemRows >= 4 && lowerRightBulgeRows <= 5) {
-    geoBonus['9'] += 0.74;
-    geoBonus['4'] -= 0.76;
-    geoBonus['7'] -= 0.74;
-    geoBonus['5'] -= 0.74;
-  }
-
-  // 【オープン型の「4」（上の頂点が離れている書き方）の決定打】
-  if (topRoofSpan < 0.38 && topo.upperDoubleWallRows <= 2 && topo.midMaxSpan > 0.56 && topo.midCrossbarRightOverhang >= 0.05 && bottomSingleStemRows >= 4 && activeHoles.length === 0) {
-    geoBonus['4'] += 0.74;
-    geoBonus['7'] -= 0.74;
-    geoBonus['9'] -= 0.74;
-    geoBonus['5'] -= 0.62;
-    geoBonus['6'] -= 0.48;
-  }
-
-  // ステップ4: 48x48グリッド類似度 ＋ 時系列順序付きストローク照合 ＋ 画数整合性 ＋ 位相ボーナス統合
-  const bestScores = {};
-  HIGHRES_TEMPLATES.forEach(tpl => {
-    const strokeDist = calcOrderedGroupDistance(normStrokes, tpl.normStrokes);
-    const gridSim = calcGridCosineSimilarity(topo.softGrid, tpl.softGrid);
-    const strokeCountPenalty = (tpl.strokeCount === strokeCount) ? 0.04 : -0.14;
-    const score = (1.0 - strokeDist) * 0.70 + gridSim * 0.30 + strokeCountPenalty + (geoBonus[tpl.digit] || 0);
-    if (bestScores[tpl.digit] === undefined || score > bestScores[tpl.digit]) {
-      bestScores[tpl.digit] = score;
-    }
-  });
-
-  let bestDigit = '?';
-  let maxScore = -Infinity;
-  Object.entries(bestScores).forEach(([digit, score]) => {
-    if (score > maxScore) {
-      maxScore = score;
-      bestDigit = digit;
-    }
-  });
-
-  return bestDigit;
-}
-
-// 答え記入欄内のストロークを1文字単位にグルーピングして認識
-function runDigitRecognition() {
-  try {
-    const ansStrokes = userStrokes.filter(s => s.isAnswerZone && s.points.length > 0);
-    detectedCharBoxes = [];
-
-    if (ansStrokes.length === 0) {
-      if (!isManualOverride) {
-        recognizedText = '';
-        updateOcrDisplay();
-      }
-      return;
-    }
-
-    const items = ansStrokes.map(s => {
-      const box = getPointsBBox(s.points);
-      const isDot = (box.w < 28 && box.h < 28 && box.cy > ANSWER_ZONE_Y + 85);
-      return { points: s.points, box, isDot };
-    });
-
-    items.sort((a, b) => a.box.minX - b.box.minX);
-
-    const groups = [];
-    items.forEach(item => {
-      if (item.isDot) {
-        groups.push({ strokes: [item.points], box: item.box, isDot: true });
-        return;
-      }
-
-      const last = groups[groups.length - 1];
-      if (last && !last.isDot) {
-        const overlapLeft = Math.max(last.box.minX, item.box.minX);
-        const overlapRight = Math.min(last.box.maxX, item.box.maxX);
-        const overlapW = Math.max(0, overlapRight - overlapLeft);
-        const minW = Math.min(last.box.w, item.box.w);
-        const centerDist = Math.abs(last.box.cx - item.box.cx);
-
-        // 2画の「7」の左上の短い縦棒と右隣の本体がわずかに離れていても1文字に結合する
-        const isSevenLeftTickPair = (
-          last.strokes.length === 1 &&
-          last.box.h < 68 && last.box.w < 42 &&
-          last.box.minY < ANSWER_ZONE_Y + 95 &&
-          item.box.h > 75 &&
-          item.box.minX <= last.box.maxX + 12
-        );
-
-        if ((minW > 0 && overlapW / minW >= 0.42) || centerDist < 26 || isSevenLeftTickPair) {
-          last.strokes.push(item.points);
-          last.box = getPointsBBox(last.strokes.flat());
-          return;
-        }
-      }
-
-      groups.push({ strokes: [item.points], box: item.box, isDot: false });
-    });
-
-    let resultStr = '';
-    groups.forEach(g => {
-      detectedCharBoxes.push(g.box);
-      if (g.isDot) {
-        resultStr += '.';
-      } else {
-        resultStr += recognizeSingleGlyph(g.strokes);
-      }
-    });
-
-    if (!isManualOverride) {
-      recognizedText = resultStr;
-      updateOcrDisplay();
-    }
-  } catch (err) {
-    console.error('文字認識エラー:', err);
-  }
-}
-
-// =========================================================
-// 7. キャンバス描画・取り消し・全消し
-// =========================================================
-function redrawCanvas() {
-  ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
-
-  // 1. 答え記入欄の背景（薄い緑）
-  ctx.save();
-  ctx.fillStyle = '#f4fbf4';
-  ctx.fillRect(0, ANSWER_ZONE_Y, LOGICAL_W, LOGICAL_H - ANSWER_ZONE_Y);
-  ctx.restore();
-
-  // 2. 細かい方眼補助線（25pxごとの細線＋100pxごとの太線）
-  ctx.save();
-  for (let x = 25; x < LOGICAL_W; x += 25) {
-    ctx.strokeStyle = (x % 100 === 0) ? '#cfd8dc' : '#eceff1';
-    ctx.lineWidth = (x % 100 === 0) ? 1.5 : 1;
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, LOGICAL_H);
-    ctx.stroke();
-  }
-  for (let y = 25; y < LOGICAL_H; y += 25) {
-    ctx.strokeStyle = (y % 100 === 0) ? '#cfd8dc' : '#eceff1';
-    ctx.lineWidth = (y % 100 === 0) ? 1.5 : 1;
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(LOGICAL_W, y);
-    ctx.stroke();
-  }
-  ctx.restore();
-
-  // 3. 筆算メモと答え記入欄の境界線（緑の破線）
-  ctx.save();
-  ctx.strokeStyle = '#4caf50';
-  ctx.lineWidth = 3;
-  ctx.setLineDash([10, 6]);
-  ctx.beginPath();
-  ctx.moveTo(0, ANSWER_ZONE_Y);
-  ctx.lineTo(LOGICAL_W, ANSWER_ZONE_Y);
-  ctx.stroke();
-  ctx.restore();
-
-  // 3.5 答え記入欄のうっすら記入目安ガイド（4文字分のガイド枠で間隔を保ちやすくする）
-  ctx.save();
-  ctx.strokeStyle = 'rgba(76, 175, 80, 0.22)';
-  ctx.lineWidth = 2;
-  ctx.setLineDash([6, 6]);
-  const boxW = 120;
-  const boxH = 165;
-  const gap = 22;
-  const totalGuideW = boxW * 4 + gap * 3;
-  const startGuideX = (LOGICAL_W - totalGuideW) / 2;
-  const startGuideY = ANSWER_ZONE_Y + 48;
-  for (let i = 0; i < 4; i++) {
-    ctx.strokeRect(startGuideX + i * (boxW + gap), startGuideY, boxW, boxH);
-  }
-  ctx.restore();
-
-  // 4. 認識された1文字ごとの区切り枠（薄い緑の点線）
-  if (detectedCharBoxes.length > 0) {
-    ctx.save();
-    ctx.strokeStyle = 'rgba(46, 125, 50, 0.35)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([5, 4]);
-    detectedCharBoxes.forEach(b => {
-      ctx.strokeRect(b.minX - 6, b.minY - 6, b.w + 12, b.h + 12);
-    });
-    ctx.restore();
-  }
-
-  // 5. 確定したストロークを描画
-  userStrokes.forEach(s => {
-    const color = s.isAnswerZone ? '#1b5e20' : '#1a237e';
-    drawSingleStroke(s.points, color, s.isAnswerZone ? 7 : 5.5);
-  });
-
-  // 6. 現在書いている途中のストローク
-  if (currentStroke.length > 0) {
-    const isAns = currentStroke[0].y >= ANSWER_ZONE_Y - 15;
-    drawSingleStroke(currentStroke, isAns ? '#1b5e20' : '#1a237e', isAns ? 7 : 5.5);
-  }
-
-  // 7. 消しゴム使用中のカーソル表示
-  if (currentTool === 'eraser' && eraserPos) {
-    ctx.save();
-    ctx.strokeStyle = '#ec407a';
-    ctx.fillStyle = 'rgba(236, 64, 122, 0.15)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(eraserPos.x, eraserPos.y, ERASER_RADIUS, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-  }
-}
-
-function drawSingleStroke(pts, color, lineWidth) {
-  if (pts.length === 0) return;
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.fillStyle = color;
-  ctx.lineWidth = lineWidth;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  if (pts.length === 1) {
-    ctx.beginPath();
-    ctx.arc(pts[0].x, pts[0].y, lineWidth / 2, 0, Math.PI * 2);
-    ctx.fill();
-  } else {
-    ctx.beginPath();
-    ctx.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length; i++) {
-      ctx.lineTo(pts[i].x, pts[i].y);
-    }
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function undoStroke() {
-  if (isAnswered || undoHistory.length === 0) return;
-  userStrokes = undoHistory.pop();
-  isManualOverride = false;
-  runDigitRecognition();
-  redrawCanvas();
-}
-
-// 筆算メモは残したまま、下の「こたえ欄」だけ消去する
-function clearAnswerZoneOnly() {
-  if (isAnswered) return;
-  const hasAnswerStrokes = userStrokes.some(s => s.isAnswerZone);
-  if (!hasAnswerStrokes) return;
-  saveUndoSnapshot();
-  userStrokes = userStrokes.filter(s => !s.isAnswerZone);
-  currentStroke = [];
-  detectedCharBoxes = [];
-  recognizedText = '';
-  isManualOverride = false;
-  updateOcrDisplay();
-  redrawCanvas();
-}
-
-function clearCanvas() {
-  if (isAnswered) return;
-  if (userStrokes.length > 0) {
-    saveUndoSnapshot();
-  }
-  userStrokes = [];
-  currentStroke = [];
-  detectedCharBoxes = [];
-  recognizedText = '';
-  isManualOverride = false;
-  updateOcrDisplay();
-  redrawCanvas();
-}
-
-// =========================================================
-// 8. 自動文字起こし表示＆数字ボタン修正機能
-// =========================================================
-function updateOcrDisplay() {
-  const display = document.getElementById('ocrDisplay');
-  if (!recognizedText) {
-    display.innerHTML = '<span class="ocr-placeholder">したの わくに すうじを かいてね</span>';
-    return;
-  }
-  const chips = recognizedText.split('').map(ch => `<span class="char-chip">${ch}</span>`).join('');
-  display.innerHTML = chips;
-}
-
-// 数字ボタンで直すときは、最初に自動読み取りの答えをクリアしてから入力する
-function appendManualChar(ch) {
-  if (isAnswered) return;
-  if (!isManualOverride) {
-    recognizedText = '';
-    isManualOverride = true;
-  }
-  if (recognizedText.length >= 10) return;
-  recognizedText += ch;
-  updateOcrDisplay();
-}
-
-function deleteLastChar() {
-  if (isAnswered) return;
-  if (!recognizedText) return;
-  isManualOverride = true;
-  recognizedText = recognizedText.slice(0, -1);
-  updateOcrDisplay();
-}
-
-function clearManualText() {
-  if (isAnswered) return;
-  isManualOverride = true;
-  recognizedText = '';
-  updateOcrDisplay();
-}
-
-// =========================================================
-// 9. 採点・フィードバック・結果画面・間違い復習
-// =========================================================
-function checkAnswer() {
-  if (!recognizedText) {
-    showSideNotice('したの 緑のわくに こたえを かいてね！');
-    return;
-  }
-
-  const q = questions[currentIndex];
-  const expectedNum = parseFloat(q.answer);
-  const userNum = parseFloat(recognizedText);
-
-  const isCorrect = !isNaN(userNum) && Math.abs(userNum - expectedNum) < 0.0001;
-  isAnswered = true;
-
-  document.getElementById('toolSwitchRow').style.display = 'none';
-  document.getElementById('drawControls').style.display = 'none';
-  document.getElementById('checkBtn').style.display = 'none';
-
-  const fbBox = document.getElementById('feedbackBox');
-  fbBox.style.display = 'block';
-  fbBox.className = 'feedback-box ' + (isCorrect ? 'feedback-ok' : 'feedback-ng');
-
-  if (isCorrect) {
-    playSeCorrect();
-    document.getElementById('feedbackMessage').innerHTML = '💮 だいせいかい！ すごいね！';
-  } else {
-    playSeWrong();
-    document.getElementById('feedbackMessage').innerHTML = `💡 おしい！（よみとり：${recognizedText}）<br>ひっさんを もういちど たしかめよう！`;
-  }
-  document.getElementById('answerDisplay').innerHTML = `こたえ： <strong style="font-size:1.7rem; color:#1976d2;">${q.answer}</strong>`;
-
-  // 問題の空欄に答えを表示
-  document.getElementById('formulaText').innerHTML = `${q.formula} ＝ <span class="formula-blank" style="border-style:solid; background:#e8f5e9; color:#1b5e20;">${q.answer}</span>`;
-
-  results.push({
-    question: q,
-    userAnswer: recognizedText,
-    isCorrect
-  });
-}
-
-function nextQuestion() {
-  currentIndex++;
-  if (currentIndex < questions.length) {
-    loadQuestion();
-  } else {
-    showFinalResult();
-  }
-}
-
-function showFinalResult() {
-  playSeClear();
-  document.getElementById('quizScreen').style.display = 'none';
-  document.getElementById('resultScreen').style.display = 'block';
-
-  const totalCount = questions.length;
-  const correctCount = results.filter(r => r.isCorrect).length;
-  const wrongCount = totalCount - correctCount;
-  document.getElementById('finalScoreText').textContent = `${totalCount}もんちゅう ${correctCount}もん せいかい！`;
-
-  const retryWrongBtn = document.getElementById('retryWrongBtn');
-  if (wrongCount > 0) {
-    retryWrongBtn.style.display = 'inline-block';
-    retryWrongBtn.textContent = `🔁 まちがえた もんだいだけ もういちど（${wrongCount}もん）`;
-  } else {
-    retryWrongBtn.style.display = 'none';
-  }
-
-  if (correctCount === totalCount) {
-    document.getElementById('hanamaruIcon').textContent = '💮';
-  } else if (correctCount >= Math.ceil(totalCount * 0.6)) {
-    document.getElementById('hanamaruIcon').textContent = '🎉';
-  } else {
-    document.getElementById('hanamaruIcon').textContent = '🌱';
-  }
-
-  let listHtml = '<div style="font-weight:bold; margin-bottom:8px; color:#555;">こんかいの もんだい：</div>';
-  results.forEach((r, i) => {
-    listHtml += `
-      <div class="review-item">
-        <div>
-          <span style="color:#888; margin-right:6px;">${i + 1}.</span>
-          <span class="review-formula">${r.question.formula} ＝ ${r.question.answer}</span>
-          <span style="font-size:0.9rem; color:#666;">（あなたのこたえ：${r.userAnswer}）</span>
-        </div>
-        <div style="font-weight:bold; color:${r.isCorrect ? '#2e7d32' : '#e65100'}; white-space:nowrap;">
-          ${r.isCorrect ? '⭕ せいかい' : '💪 もういちど'}
-        </div>
-      </div>
-    `;
-  });
-  document.getElementById('reviewList').innerHTML = listHtml;
-}
-
-// アプリ起動時の初期化
-window.addEventListener('DOMContentLoaded', () => {
-  initHighResTemplates();
-  setupCanvasEvents();
   startNewSet();
-});
-</script>
+}
 
-</body></html>
+initApp();
+</script>
+</body>
+</html>
