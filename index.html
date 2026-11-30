@@ -590,6 +590,47 @@
       min-height: 380px;
     }
   }
+
+  /* ===== Chromebook向け：縦コンパクト化（画面の高さに収める） ===== */
+  body { padding: 3px; height: 100vh; height: 100dvh; overflow: hidden; }
+  .container { min-height: 0; height: calc(100vh - 6px); height: calc(100dvh - 6px); padding: 5px; overflow: hidden; }
+  #quizScreen { min-height: 0; }
+  .quiz-main-grid { min-height: 0; height: 100%; grid-template-rows: minmax(0, 1fr); grid-template-columns: 190px minmax(360px, 1fr) 215px; gap: 8px; }
+  .left-pane, .right-pane { min-height: 0; overflow-y: auto; }
+  .right-pane { justify-content: flex-start; gap: 6px; }
+  .right-pane-top { flex: 1 1 auto; min-height: 0; gap: 6px; }
+  .right-pane-top > * { flex-shrink: 0; }
+  .right-pane-top > .ocr-box { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 6px 8px; }
+  .right-pane-bottom { flex: 0 0 auto; margin-top: 0; gap: 6px; }
+  .canvas-area { min-height: 0; }
+  .ocr-display { min-height: 36px; }
+  .keypad-label { margin-top: 4px; }
+  /* ボタンの縦幅：ふだんは約34px。「つぎのもんだいへ」が出て高さが足りないときは、自動で少しずつ縮む */
+  .mini-keypad { flex: 1 1 146px; min-height: 100px; max-height: 146px; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
+  .key-btn { min-height: 0; padding: 0; line-height: 1; }
+  .action-btn { min-height: 36px; padding-top: 6px; padding-bottom: 6px; }
+  .tool-btn { min-height: 36px; padding-top: 6px; padding-bottom: 6px; }
+  .btn-check { min-height: 48px; }
+  .btn-next { min-height: 46px; }
+  .feedback-box { padding: 7px 10px; line-height: 1.3; }
+  .answer-display { margin-top: 3px; }
+  .feedback-actions { margin-top: 6px; }
+  .feedback-actions button.action-btn { padding: 8px 10px; }
+  .result-screen { overflow-y: auto; max-height: 100%; }
+  @media (max-height: 700px) {
+    .formula-text { font-size: 1.6rem; }
+    .question-box { padding: 6px 8px; }
+    .mini-keypad { flex-basis: 128px; max-height: 128px; min-height: 96px; }
+    .action-btn, .tool-btn { min-height: 32px; font-size: 0.92rem; }
+    .btn-check { min-height: 42px; }
+    .btn-next { min-height: 42px; }
+  }
+  @media (max-width: 860px) {
+    body { height: auto; overflow: auto; }
+    .container { height: auto; min-height: 100vh; overflow: visible; }
+    .quiz-main-grid { height: auto; grid-template-columns: 1fr; }
+    .canvas-area { height: 380px; min-height: 320px; }
+  }
 </style>
 </head>
 <body>
@@ -725,7 +766,7 @@
 // =========================================================
 let LOGICAL_W = 800;   // 実際のキャンバス表示サイズに合わせて自動で更新される
 let LOGICAL_H = 700;
-const ANSWER_ZONE_RATIO = 0.5; // 筆算メモと答え記入欄の境界（高さの何割か）
+const ANSWER_ZONE_RATIO = 0.42; // 筆算メモと答え記入欄の境界（高さの何割か）
 let ANSWER_ZONE_Y = Math.round(LOGICAL_H * ANSWER_ZONE_RATIO);
 const ERASER_RADIUS = 24;
 const RECOGNITION_DELAY_MS = 1000; // 書き終わって1秒待ってから判定
@@ -1102,11 +1143,11 @@ function getAnswerRoomLayout() {
 
   // 答えを書く欄：横は画面の約84%、縦は答え欄の下いっぱいまで大きく使う
   const totalBoxW = Math.round(LOGICAL_W * 0.84);
-  const boxTop = ANSWER_ZONE_Y + Math.round(LOGICAL_H * 0.06);
-  const totalBoxH = Math.max(120, Math.min(Math.round(LOGICAL_H * 0.40), LOGICAL_H - boxTop - 20));
+  const boxTop = ANSWER_ZONE_Y + Math.round(LOGICAL_H * 0.05);
+  const totalBoxH = Math.max(110, Math.min(Math.round(LOGICAL_H * 0.46), LOGICAL_H - boxTop - 12));
   const boxLeft = Math.round((LOGICAL_W - totalBoxW) / 2);
   const roomW = totalBoxW / charCount;
-  const k = totalBoxH / 175; // 枠の大きさに合わせて、ゴミ線判定などのしきい値を拡大する倍率
+  const k = Math.max(0.6, totalBoxH / 175); // 枠の大きさに合わせて、ゴミ線判定などのしきい値を拡大する倍率
 
   const rooms = [];
   for (let i = 0; i < charCount; i++) {
@@ -1243,12 +1284,52 @@ function extractFeatures28(img28) {
   return { feat, holes, pool7 };
 }
 
-// 28x28画像から閉ループ（穴）を検出
-function detectHoles28(img28) {
+// 横線（4のよこぼう）が たて棒より 右に どれだけ つき出しているか（字の幅に対する割合）
+function crossbarOverhang28(img28) {
   const N = 28;
-  const bin = new Uint8Array(N * N);
+  let y0 = N, y1 = -1;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (img28[y * N + x] > 0.28) { if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  const H = y1 - y0 + 1;
+  if (H < 10) return null;
+  let x0 = N, x1 = -1;
+  for (let y = y0; y <= y1; y++) for (let x = 0; x < N; x++) {
+    if (img28[y * N + x] > 0.28) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+  }
+  const W = x1 - x0 + 1;
+  let barRight = -1;
+  for (let y = Math.round(y0 + H * 0.5); y <= Math.round(y0 + H * 0.8); y++) {
+    for (let x = 0; x < N; x++) if (img28[y * N + x] > 0.28 && x > barRight) barRight = x;
+  }
+  const xs = [];
+  for (let y = Math.round(y0 + H * 0.78); y <= Math.round(y0 + H * 0.92); y++) {
+    for (let x = 0; x < N; x++) if (img28[y * N + x] > 0.28) xs.push(x);
+  }
+  if (xs.length === 0 || barRight < 0) return null;
+  xs.sort((a, b) => a - b);
+  return (barRight - xs[Math.floor(xs.length / 2)]) / W;
+}
+
+// 28x28画像から閉ループ（穴）を検出
+function detectHoles28(img28, closeGaps) {
+  const N = 28;
+  let bin = new Uint8Array(N * N);
   for (let i = 0; i < N * N; i++) {
     bin[i] = img28[i] > 0.28 ? 1 : 0;
+  }
+  // closeGaps：線を1px太らせて、閉じきれていない輪（書き終わりの小さな隙間）も輪として扱う
+  if (closeGaps) {
+    const d = new Uint8Array(N * N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      if (!bin[y * N + x]) continue;
+      d[y * N + x] = 1;
+      if (x > 0) d[y * N + x - 1] = 1;
+      if (x < N - 1) d[y * N + x + 1] = 1;
+      if (y > 0) d[(y - 1) * N + x] = 1;
+      if (y < N - 1) d[(y + 1) * N + x] = 1;
+    }
+    bin = d;
   }
 
   const visited = new Uint8Array(N * N);
@@ -1307,12 +1388,31 @@ function detectHoles28(img28) {
           }
         }
         if (comp.length >= 6) {
+          // 輪の形：「三角らしさ」tri（0〜1）。三角の4は ①面積の重心が下に寄る ②上がせまい。
+          // 丸い0・6・9は重心がほぼまん中で、上下の幅もほぼ同じ。
+          const hgt = maxR - minR + 1;
+          const rowW = new Array(hgt).fill(0);
+          let sumR = 0;
+          comp.forEach(q => { const rr = Math.floor(q / N); rowW[rr - minR]++; sumR += rr; });
+          const crel = hgt > 1 ? (sumR / comp.length - minR) / (hgt - 1) : 0.5;
+          const third = Math.max(1, Math.round(hgt / 3));
+          let topW = 0, botW = 0;
+          for (let k = 0; k < third; k++) { topW += rowW[k]; botW += rowW[hgt - 1 - k]; }
+          topW /= third; botW /= third;
+          const ratio = topW / Math.max(botW, 0.5);
+          const clamp01 = v => Math.max(0, Math.min(1, v));
+          const tri = 0.6 * clamp01((crel - 0.54) / 0.08) + 0.4 * clamp01((0.72 - ratio) / 0.30);
+          const wid = maxC - minC + 1;
           holes.push({
             area: comp.length,
             cy: (minR + maxR) / 2,
             cx: (minC + maxC) / 2,
-            height: maxR - minR + 1,
-            width: maxC - minC + 1
+            height: hgt,
+            width: wid,
+            ratio: ratio,
+            crel: crel,
+            tri: tri,
+            triangle: tri >= 0.6
           });
         }
       }
@@ -1322,9 +1422,42 @@ function detectHoles28(img28) {
 }
 
 // 【改善2】裏側オフスクリーンキャンバスで細線化・余白切り抜き・28x28拡大正規化を行う
-function renderStrokesToNormalized28(strokes) {
+// 手ぶれ除去：等間隔に再サンプルして、3点移動平均でなめらかにする
+function smoothStroke(pts, step) {
+  if (pts.length < 3) return pts;
+  const out = [pts[0]];
+  let acc = 0;
+  for (let i = 1; i < pts.length; i++) {
+    let a = pts[i - 1], b = pts[i];
+    let d = Math.hypot(b.x - a.x, b.y - a.y);
+    while (acc + d >= step && d > 0) {
+      const t = (step - acc) / d;
+      a = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+      out.push(a);
+      d = Math.hypot(b.x - a.x, b.y - a.y);
+      acc = 0;
+    }
+    acc += d;
+  }
+  out.push(pts[pts.length - 1]);
+  if (out.length < 4) return out;
+  return out.map((p, i) => (i === 0 || i === out.length - 1) ? p : {
+    x: (out[i - 1].x + p.x * 2 + out[i + 1].x) / 4,
+    y: (out[i - 1].y + p.y * 2 + out[i + 1].y) / 4
+  });
+}
+
+function renderStrokesToNormalized28(rawStrokes) {
+  let allRaw = rawStrokes.flat();
+  if (allRaw.length === 0) return null;
+  let rx0 = Infinity, ry0 = Infinity, rx1 = -Infinity, ry1 = -Infinity;
+  allRaw.forEach(p => {
+    if (p.x < rx0) rx0 = p.x; if (p.y < ry0) ry0 = p.y;
+    if (p.x > rx1) rx1 = p.x; if (p.y > ry1) ry1 = p.y;
+  });
+  const step = Math.max(2, Math.max(rx1 - rx0, ry1 - ry0) / 36);
+  const strokes = rawStrokes.map(st => smoothStroke(st, step));
   const allPts = strokes.flat();
-  if (allPts.length === 0) return null;
 
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   allPts.forEach(p => {
@@ -1337,26 +1470,30 @@ function renderStrokesToNormalized28(strokes) {
   const rawW = Math.max(maxX - minX, 4);
   const rawH = Math.max(maxY - minY, 4);
 
-  // 小さい枠に指で書いても丸がつぶれないよう、判定用は「細くクッキリした線幅」にする
-  const off = document.createElement('canvas');
-  off.width = 28;
-  off.height = 28;
-  const octx = off.getContext('2d');
+  // 84x84の高解像度に「細い線」で描き、28x28へ平均縮小する（太い線でもつぶれない）
+  const S = 84, f = S / 28;
+  if (!renderStrokesToNormalized28._c) {
+    const c = document.createElement('canvas');
+    c.width = S; c.height = S;
+    renderStrokesToNormalized28._c = c;
+    renderStrokesToNormalized28._x = c.getContext('2d', { willReadFrequently: true });
+  }
+  const octx = renderStrokesToNormalized28._x;
+  octx.setTransform(1, 0, 0, 1, 0, 0);
   octx.fillStyle = '#000';
-  octx.fillRect(0, 0, 28, 28);
+  octx.fillRect(0, 0, S, S);
 
-  // 周囲2pxの余白を残して24x24領域いっぱいに引き伸ばし・アスペクト比維持センタリング
-  const targetBox = 22;
+  // 余白2pxだけ残して、できるだけ大きく引き伸ばす（アスペクト比維持・中央寄せ）
+  const targetBox = 23 * f;
   const scale = targetBox / Math.max(rawW, rawH);
   const drawnW = rawW * scale;
   const drawnH = rawH * scale;
-  const offsetX = (28 - drawnW) / 2;
-  const offsetY = (28 - drawnH) / 2;
+  const offsetX = (S - drawnW) / 2;
+  const offsetY = (S - drawnH) / 2;
 
   octx.strokeStyle = '#fff';
   octx.fillStyle = '#fff';
-  // 細くクッキリした線（1.65px）で描画することで「5」「9」「6」「8」のつぶれを防ぐ
-  octx.lineWidth = 1.65;
+  octx.lineWidth = 1.7 * f;
   octx.lineCap = 'round';
   octx.lineJoin = 'round';
 
@@ -1366,31 +1503,29 @@ function renderStrokesToNormalized28(strokes) {
       const x = (pts[0].x - minX) * scale + offsetX;
       const y = (pts[0].y - minY) * scale + offsetY;
       octx.beginPath();
-      octx.arc(x, y, 0.9, 0, Math.PI * 2);
+      octx.arc(x, y, 0.9 * f, 0, Math.PI * 2);
       octx.fill();
     } else {
       octx.beginPath();
-      octx.moveTo(
-        (pts[0].x - minX) * scale + offsetX,
-        (pts[0].y - minY) * scale + offsetY
-      );
+      octx.moveTo((pts[0].x - minX) * scale + offsetX, (pts[0].y - minY) * scale + offsetY);
       for (let i = 1; i < pts.length; i++) {
-        octx.lineTo(
-          (pts[i].x - minX) * scale + offsetX,
-          (pts[i].y - minY) * scale + offsetY
-        );
+        octx.lineTo((pts[i].x - minX) * scale + offsetX, (pts[i].y - minY) * scale + offsetY);
       }
       octx.stroke();
     }
   });
 
-  const imgData = octx.getImageData(0, 0, 28, 28).data;
+  const hi = octx.getImageData(0, 0, S, S).data;
   const gray = new Float32Array(28 * 28);
   let sumMass = 0, cx = 0, cy = 0;
 
   for (let y = 0; y < 28; y++) {
     for (let x = 0; x < 28; x++) {
-      const val = imgData[(y * 28 + x) * 4] / 255.0;
+      let acc = 0;
+      for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) {
+        acc += hi[((y * 3 + dy) * S + (x * 3 + dx)) * 4];
+      }
+      const val = Math.min(1, acc / 9 / 255.0 * 1.6);
       gray[y * 28 + x] = val;
       sumMass += val;
       cx += x * val;
@@ -1422,7 +1557,7 @@ function renderStrokesToNormalized28(strokes) {
   return { gray, rawW, rawH };
 }
 
-// 学習済みパターンモデルバンクの初期化（全38種の多様な手書き筆跡・変形パターンを事前学習）
+// 学習済みパターンモデルバンクの初期化（全51種の多様な手書き筆跡・変形パターンを事前学習）
 function initLearnedDigitModel() {
   const sampleBank = [
     // 0（縦長・丸型・傾き）
@@ -1447,6 +1582,13 @@ function initLearnedDigitModel() {
     { digit: '4', strokes: [[{x:0.32,y:0.08},{x:0.18,y:0.62},{x:0.86,y:0.62}],[{x:0.64,y:0.14},{x:0.64,y:0.95}]] },
     { digit: '4', strokes: [[{x:0.60,y:0.06},{x:0.16,y:0.64},{x:0.86,y:0.64},{x:0.62,y:0.36},{x:0.62,y:0.95}]] },
     { digit: '4', strokes: [[{x:0.34,y:0.08},{x:0.18,y:0.62},{x:0.86,y:0.62},{x:0.64,y:0.26},{x:0.64,y:0.95}]] },
+    // 4（ふえた書き方：たて棒を先に書く／横線が長い／三角を2画で閉じる／ななめの棒）
+    { digit: '4', strokes: [[{x:0.60,y:0.06},{x:0.60,y:0.96}],[{x:0.56,y:0.10},{x:0.14,y:0.62},{x:0.90,y:0.64}]] },
+    { digit: '4', strokes: [[{x:0.28,y:0.06},{x:0.26,y:0.58},{x:0.90,y:0.60}],[{x:0.68,y:0.06},{x:0.68,y:0.96}]] },
+    { digit: '4', strokes: [[{x:0.56,y:0.06},{x:0.12,y:0.66},{x:0.92,y:0.66}],[{x:0.66,y:0.30},{x:0.62,y:0.96}]] },
+    { digit: '4', strokes: [[{x:0.58,y:0.06},{x:0.16,y:0.62},{x:0.60,y:0.62},{x:0.58,y:0.06}],[{x:0.60,y:0.40},{x:0.60,y:0.96}],[{x:0.60,y:0.62},{x:0.90,y:0.62}]] },
+    { digit: '4', strokes: [[{x:0.66,y:0.08},{x:0.18,y:0.60},{x:0.84,y:0.62}],[{x:0.62,y:0.30},{x:0.70,y:0.96}]] },
+    { digit: '4', strokes: [[{x:0.30,y:0.08},{x:0.30,y:0.56},{x:0.62,y:0.58}],[{x:0.68,y:0.08},{x:0.68,y:0.96}],[{x:0.62,y:0.58},{x:0.88,y:0.58}]] },
     // 5（2画標準・1画・角張り・丸お腹）
     { digit: '5', strokes: [[{x:0.26,y:0.08},{x:0.22,y:0.44},{x:0.56,y:0.42},{x:0.82,y:0.6},{x:0.76,y:0.85},{x:0.48,y:0.94},{x:0.22,y:0.84}],[{x:0.26,y:0.08},{x:0.8,y:0.08}]] },
     { digit: '5', strokes: [[{x:0.26,y:0.08},{x:0.8,y:0.08}],[{x:0.26,y:0.08},{x:0.22,y:0.44},{x:0.56,y:0.42},{x:0.82,y:0.6},{x:0.76,y:0.85},{x:0.48,y:0.94},{x:0.22,y:0.84}]] },
@@ -1470,13 +1612,21 @@ function initLearnedDigitModel() {
     { digit: '9', strokes: [[{x:0.76,y:0.32},{x:0.58,y:0.08},{x:0.3,y:0.12},{x:0.22,y:0.34},{x:0.42,y:0.5},{x:0.74,y:0.38},{x:0.68,y:0.68},{x:0.58,y:0.95}]] },
     { digit: '9', strokes: [[{x:0.74,y:0.28},{x:0.52,y:0.06},{x:0.24,y:0.14},{x:0.20,y:0.40},{x:0.44,y:0.54},{x:0.76,y:0.36},{x:0.72,y:0.68},{x:0.64,y:0.95}]] },
     { digit: '9', strokes: [[{x:0.76,y:0.28},{x:0.54,y:0.08},{x:0.28,y:0.14},{x:0.24,y:0.38},{x:0.48,y:0.48},{x:0.74,y:0.32}],[{x:0.76,y:0.16},{x:0.62,y:0.95}]] },
-    { digit: '9', strokes: [[{x:0.72,y:0.24},{x:0.48,y:0.06},{x:0.24,y:0.18},{x:0.26,y:0.42},{x:0.52,y:0.48},{x:0.74,y:0.28},{x:0.62,y:0.95}]] }
+    { digit: '9', strokes: [[{x:0.72,y:0.24},{x:0.48,y:0.06},{x:0.24,y:0.18},{x:0.26,y:0.42},{x:0.52,y:0.48},{x:0.74,y:0.28},{x:0.62,y:0.95}]] },
+    // 9（ふえた書き方：まっすぐな尾／左に曲がる尾／輪と尾を2画／少し開いた輪／ちいさな輪／丸い輪）
+    { digit: '9', strokes: [[{x:0.74,y:0.26},{x:0.50,y:0.07},{x:0.26,y:0.22},{x:0.30,y:0.44},{x:0.54,y:0.52},{x:0.74,y:0.38},{x:0.74,y:0.70},{x:0.70,y:0.95}]] },
+    { digit: '9', strokes: [[{x:0.72,y:0.28},{x:0.50,y:0.08},{x:0.28,y:0.24},{x:0.34,y:0.46},{x:0.58,y:0.50},{x:0.74,y:0.34},{x:0.76,y:0.68},{x:0.62,y:0.92},{x:0.40,y:0.96}]] },
+    { digit: '9', strokes: [[{x:0.32,y:0.28},{x:0.48,y:0.08},{x:0.70,y:0.14},{x:0.74,y:0.36},{x:0.54,y:0.52},{x:0.32,y:0.40},{x:0.32,y:0.28}],[{x:0.74,y:0.28},{x:0.72,y:0.62},{x:0.66,y:0.96}]] },
+    { digit: '9', strokes: [[{x:0.72,y:0.30},{x:0.52,y:0.08},{x:0.28,y:0.18},{x:0.28,y:0.42},{x:0.52,y:0.52},{x:0.76,y:0.40},{x:0.77,y:0.22},{x:0.75,y:0.60},{x:0.68,y:0.96}]] },
+    { digit: '9', strokes: [[{x:0.68,y:0.22},{x:0.50,y:0.08},{x:0.30,y:0.18},{x:0.34,y:0.38},{x:0.56,y:0.44},{x:0.72,y:0.28},{x:0.70,y:0.62},{x:0.60,y:0.97}]] },
+    { digit: '9', strokes: [[{x:0.80,y:0.30},{x:0.60,y:0.07},{x:0.32,y:0.09},{x:0.18,y:0.30},{x:0.32,y:0.50},{x:0.62,y:0.50},{x:0.80,y:0.30},{x:0.78,y:0.68},{x:0.62,y:0.95}]] },
+    { digit: '9', strokes: [[{x:0.30,y:0.30},{x:0.30,y:0.14},{x:0.50,y:0.06},{x:0.70,y:0.14},{x:0.72,y:0.36},{x:0.50,y:0.48},{x:0.30,y:0.40}],[{x:0.74,y:0.10},{x:0.72,y:0.52},{x:0.66,y:0.96}]] }
   ];
 
   // 各サンプルを、実際の手書きに近い「細め・傾き」の変形も加えて登録する
   // （お手本は正方形で作ってあるため、そのままだと細長く書いた数字を読み違えやすい）
   const widths = [1.0, 0.75, 0.55, 0.4];
-  const shears = [0, -0.16, 0.16];
+  const shears = [0, -0.16, 0.16, -0.32, 0.32];
   LEARNED_MODEL_BANK = [];
   sampleBank.forEach(item => {
     widths.forEach(wx => {
@@ -1545,6 +1695,7 @@ function classifyRoomStrokes(strokes) {
 
   // RBFカーネル＋コサイン類似度アンサンブル推論（ソフトマックス確率出力）
   const classScores = { '0':-99, '1':-99, '2':-99, '3':-99, '4':-99, '5':-99, '6':-99, '7':-99, '8':-99, '9':-99 };
+  const topK = {};
 
   LEARNED_MODEL_BANK.forEach(proto => {
     // 特徴ベクトル内積（コサイン類似度）
@@ -1561,33 +1712,69 @@ function classifyRoomStrokes(strokes) {
     const rbfSim = Math.exp(-distSq / 42.0);
     const combined = dot * 0.68 + rbfSim * 0.32;
 
-    if (combined > classScores[proto.digit]) {
-      classScores[proto.digit] = combined;
-    }
+    const arr = topK[proto.digit] || (topK[proto.digit] = []);
+    arr.push(combined);
+  });
+  Object.keys(topK).forEach(d => {
+    const a = topK[d].sort((x, y) => y - x).slice(0, 3);
+    // 1位を重く、2・3位で安定させる
+    classScores[d] = a.length >= 3 ? a[0] * 0.6 + a[1] * 0.25 + a[2] * 0.15 : a[0];
   });
 
-  // 穴（閉ループ）位相整合性による確信度ブースト（細い線描画により精密に機能）
+  // 穴（閉ループ）の形と位置による補正
+  //  ・丸い輪（0・6・9・8）と、三角の輪（閉じた4）をきちんと区別する
+  //  ・書き終わりが閉じきれていない輪（ふちが少し開いた9など）も、1px太らせて輪として拾う
   if (holes.length >= 2) {
     classScores['8'] += 0.16;
   } else if (holes.length === 1) {
     const hole = holes[0];
+    // 0＝まんまるい輪 〜 1＝三角の輪。4の三角は字の上〜中ほどにできるので、下側の輪（6）には効かせすぎない
+    const T = hole.cy < 14 ? hole.tri : hole.tri * 0.25;
+    // 三角の輪 ＝ 閉じた「4」。0・6・9と読み違えない
+    classScores['4'] += 0.22 * T;
+    classScores['0'] -= 0.08 * T;
+    classScores['6'] -= 0.08 * T;
+    classScores['9'] -= 0.08 * T;
+    // 丸い輪の位置で 0・9・6 を後押し
+    const R = 1 - T;
     if (hole.height > 12 && hole.cy >= 9 && hole.cy <= 19) {
-      classScores['0'] += 0.16;
+      classScores['0'] += 0.16 * R;
     } else if (hole.cy < 14) {
-      // 上部に丸い穴がある場合は「9」または「4」（三角閉じ型）
-      classScores['9'] += 0.10;
-      classScores['4'] += 0.08;
-      classScores['5'] -= 0.10;
-      classScores['7'] -= 0.10;
+      classScores['9'] += 0.14 * R;
+      classScores['4'] -= 0.03 * R;
+      classScores['5'] -= 0.10 * R;
+      classScores['7'] -= 0.10 * R;
     } else {
-      // 下部に丸い穴がある場合は「6」
-      classScores['6'] += 0.14;
-      classScores['5'] -= 0.08;
+      classScores['6'] += 0.14 * R;
+      classScores['5'] -= 0.08 * R;
     }
   } else {
     // 穴がない場合は「0」「8」のスコアを下げる
     classScores['0'] -= 0.14;
     classScores['8'] -= 0.14;
+    // ただし、少し開いただけの輪（ふちを1px太らせると閉じる）は、やわらかい手がかりとして使う
+    const soft = detectHoles28(norm.gray, true);
+    if (soft.length === 1) {
+      const sh = soft[0];
+      if (sh.tri >= 0.6) {
+        classScores['4'] += 0.07;
+      } else if (sh.cy < 14 && sh.height >= 5) {
+        classScores['9'] += 0.09;   // 上に丸い（少し開いた）輪 ＝ 9
+        classScores['7'] -= 0.04;
+      } else if (sh.cy >= 14 && sh.height >= 5) {
+        classScores['6'] += 0.07;
+      }
+    }
+  }
+
+  // 「4」と「9」の見分け：横線が たて棒より 右に つき出していれば 4、出ていなければ 9
+  {
+    const ov = crossbarOverhang28(norm.gray);
+    if (ov !== null) {
+      const t = Math.max(-1, Math.min(1, (ov - 0.17) / 0.12));
+      classScores['4'] += 0.05 * t;
+      classScores['9'] -= 0.05 * t;
+    }
   }
 
   // ソフトマックス変換で確率分布と1位・2位の差（マージン）を計算
@@ -1962,7 +2149,7 @@ function redraw() {
   for (let x = 40; x < LOGICAL_W; x += 40) {
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ANSWER_ZONE_Y); ctx.stroke();
   }
-  for (let y = 40; y < ANSWER_ZONE_Y; y += 40) {
+  for (let y = 40; y < ANSWER_ZONE_Y - 4; y += 40) {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(LOGICAL_W, y); ctx.stroke();
   }
 
